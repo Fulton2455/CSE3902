@@ -36,6 +36,7 @@ namespace _3902sprint0
 
         private readonly fireballManager fireballs;
         private readonly chestManager chests;
+        private readonly ItemConfirmationWindow confirmationWindow;
         private readonly EnemyManager enemyManager;
         private readonly RoomManager roomManager;
         private readonly FloorRenderer floorRenderer;
@@ -151,6 +152,12 @@ namespace _3902sprint0
             Player.InitializeSprite(assets.KnightTexture);
 
             chests.SetPlayer(Player);
+
+            // Keep/discard popup shared by all chests. It must be set before any
+            // chest is created, including the one created just below.
+            confirmationWindow = new ItemConfirmationWindow(assets.WhitePixel, assets.GameFont);
+            chests.SetConfirmationWindow(confirmationWindow);
+
             chests.CreateChest(new Vector2(600, 300));
 
             // Bombs
@@ -205,7 +212,7 @@ namespace _3902sprint0
             combatResolver = new CombatResolver(Player, enemyManager);
 
             npcManager = new NPCmanager(Player, inventory, roomManager, assets.WhitePixel, assets.GameFont,
-                assets.PanaceaTexture, assets.FireScrollTexture,  fireballs, assets.OldManTexture);
+                assets.PanaceaTexture, assets.FireScrollTexture, fireballs, assets.OldManTexture);
             neutralProjectiles = new NeutralProjectileManager(Player, roomManager, assets.FireballTexture);
 
             // Step 2: place the player, hand the room to player/enemies/fireballs, spawn enemies.
@@ -306,6 +313,9 @@ namespace _3902sprint0
 
             ChestMessage.Draw(spriteBatch);
             rupee.Draw(spriteBatch);
+
+            // Drawn last so enemies, the player and the HUD all appear beneath it.
+            confirmationWindow.Draw(spriteBatch);
         }
 
         private void OnRoomCreated(RoomInstance instance)

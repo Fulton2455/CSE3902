@@ -12,7 +12,10 @@ namespace _3902sprint0
 
         public List<Iitem> items = new List<Iitem>();
 
-        public itemDatabase(Texture2D magicSwordTexture, Texture2D fireScrollTexture, fireballManager fireballManager, Texture2D shieldOfInvulnerabilityTexture, Texture2D robeOfInvisibilityTexture, 
+        // Items the player chose to discard from a chest.
+        public List<Iitem> refusedItems = new List<Iitem>();
+
+        public itemDatabase(Texture2D magicSwordTexture, Texture2D fireScrollTexture, fireballManager fireballManager, Texture2D shieldOfInvulnerabilityTexture, Texture2D robeOfInvisibilityTexture,
             Texture2D panaceaTexture, Texture2D magicArmorTexture, Texture2D deckOfcardsTexture)
         {
             items.Add(new MagicSword(magicSwordTexture));
