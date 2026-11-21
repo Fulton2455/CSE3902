@@ -92,10 +92,8 @@ namespace _3902sprint0
                     mousePosition.Y >= Location.Y &&
                     mousePosition.Y <= Location.Y + 32)
                 {
-                    if (confirmationWindow != null)
-                        RequestItem();
-                    else
-                        GiveItem();
+                    GiveItem();
+                    player.CelebratePickup();
                 }
             }
         }
