@@ -92,8 +92,13 @@ namespace _3902sprint0
                     mousePosition.Y >= Location.Y &&
                     mousePosition.Y <= Location.Y + 32)
                 {
-                    GiveItem();
-                    player.CelebratePickup();
+                    if (confirmationWindow != null)
+                        RequestItem();
+                    else
+                    {
+                        GiveItem();
+                        player.CelebratePickup();
+                    }
                 }
             }
         }
@@ -116,6 +121,7 @@ namespace _3902sprint0
             ChestMessage.Show(item.Name, Color.Gold,
                 new Vector2(Location.X + 24, Location.Y - 10));
             OpenChest();
+            player.CelebratePickup();
         }
 
         // Discarded items are removed from the pool for good, and the chest opens empty.
