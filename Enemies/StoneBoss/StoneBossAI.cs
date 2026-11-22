@@ -24,7 +24,7 @@ namespace _3902sprint0
         }
 
         // Jerky movement: lurch toward the player, then freeze.
-        private const float StepTime = 0.4f;
+        private const float StepTime = 0.6f;
         private const float HoldTime = 0.65f;
         private const float StopDistance = 110f;
 
@@ -128,7 +128,7 @@ namespace _3902sprint0
 
         private void UpdateStalk(Enemy enemy, Player player, GameTime gameTime, float terrainAcceleration)
         {
-            // Like the other chasers, the statue loses track of an invisible player.
+            
             if (player.IsInvisivble)
             {
                 wanderAI.Update(enemy, player, gameTime, terrainAcceleration);
@@ -295,7 +295,7 @@ namespace _3902sprint0
             }
             else if (pendingAbility != null)
             {
-                // Mana may have been spent or drained during the wind-up.
+                
                 if (pendingAbility.CanUse(context))
                     pendingAbility.Use(context);
 
@@ -325,7 +325,7 @@ namespace _3902sprint0
             if (stateTimer > 0f)
                 return;
 
-            // The swing lands at the end of the wind-up; a player who has moved out of reach dodges it.
+            
             if (Vector2.Distance(enemy.Position, context.PlayerCenter) <= MeleeHitRange)
             {
                 int damage = (int)MathF.Round(BaseMeleeDamage + enemy.Buffs.DamageBonus, MidpointRounding.AwayFromZero);
@@ -391,7 +391,7 @@ namespace _3902sprint0
                 if (ability == null)
                     continue;
 
-                // The player can hold duplicates of an item; the boss only needs one of each.
+                
                 bool alreadyOwned = false;
                 foreach (BossAbility existing in result)
                 {

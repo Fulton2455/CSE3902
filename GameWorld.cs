@@ -205,7 +205,7 @@ namespace _3902sprint0
 
             Player.SetEnemyManager(enemyManager);
             enemyManager.SetBombManager(bombManager);
-            enemyManager.SetStoneTextures(assets.EnemyToadTexture, assets.EnemyZombieTexture);
+            enemyManager.SetStoneTextures(assets.EnemyStoneBossTexture, assets.EnemyStatueTexture);
 
             enemyManager.SetMovementBounds(roomBounds);
             chests.SetMovementBounds(roomBounds);
