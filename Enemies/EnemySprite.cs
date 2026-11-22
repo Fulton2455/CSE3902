@@ -12,14 +12,14 @@ namespace _3902sprint0
     {
         internal enum AnimationState
         {
-            Walk, 
-            Attack, 
-            Death, 
-            Idle, 
-            Telegraph, 
-            Leap, 
-            Spit, 
-            Summon, 
+            Walk,
+            Attack,
+            Death,
+            Idle,
+            Telegraph,
+            Leap,
+            Spit,
+            Summon,
             Recover
         }
 
@@ -53,21 +53,24 @@ namespace _3902sprint0
         private float timedAnimationElapsed;
         private float hitFlashTimer;
 
-        internal AnimationState State 
-        { 
-            get; private set; 
+        internal AnimationState State
+        {
+            get; private set;
         } = AnimationState.Idle;
         internal bool IsDying => State == AnimationState.Death;
         internal bool IsDead => IsDying && animationFinished;
         internal bool IsAttacking => State == AnimationState.Attack;
         internal bool IsPlayingTimedAnimation => timedAnimationActive;
+
+        /// <summary>While true the animation holds its current frame (used for dormant statues).</summary>
+        internal bool Frozen { get; set; }
         private bool IsEnraged(int health, int maxHealth) => enemyType == EnemyType.ToadBoss && health <= maxHealth / 2;
 
         internal EnemySprite(Texture2D spriteSheet, EnemyType enemyType)
         {
             this.spriteSheet = spriteSheet;
             this.enemyType = enemyType;
-            frameSize = enemyType == EnemyType.ToadBoss ? BossFrameSize : StandardFrameSize;
+            frameSize = enemyType == EnemyType.ToadBoss || enemyType == EnemyType.StoneBoss ? BossFrameSize : StandardFrameSize;
         }
 
         internal void Update(GameTime gameTime)
@@ -75,6 +78,9 @@ namespace _3902sprint0
             float elapsed = (float)gameTime.ElapsedGameTime.TotalSeconds;
             if (hitFlashTimer > 0f)
                 hitFlashTimer = System.Math.Max(0f, hitFlashTimer - elapsed);
+
+            if (Frozen)
+                return;
 
             if (timedAnimationActive)
             {
@@ -149,23 +155,23 @@ namespace _3902sprint0
 
             switch (animation)
             {
-                case BossAnimation.Melee: 
-                    SetState(AnimationState.Attack); 
+                case BossAnimation.Melee:
+                    SetState(AnimationState.Attack);
                     break;
-                case BossAnimation.Telegraph: 
-                    SetState(AnimationState.Telegraph); 
+                case BossAnimation.Telegraph:
+                    SetState(AnimationState.Telegraph);
                     break;
-                case BossAnimation.Leap: 
-                    SetState(AnimationState.Leap); 
+                case BossAnimation.Leap:
+                    SetState(AnimationState.Leap);
                     break;
-                case BossAnimation.Spit: 
-                    SetState(AnimationState.Spit); 
+                case BossAnimation.Spit:
+                    SetState(AnimationState.Spit);
                     break;
-                case BossAnimation.Summon: 
-                    SetState(AnimationState.Summon); 
+                case BossAnimation.Summon:
+                    SetState(AnimationState.Summon);
                     break;
-                default: 
-                    SetState(AnimationState.Recover); 
+                default:
+                    SetState(AnimationState.Recover);
                     break;
             }
             timedAnimationActive = true;
@@ -184,13 +190,14 @@ namespace _3902sprint0
         }
 
         internal void Draw(
-            SpriteBatch spriteBatch, 
-            Rectangle destination, 
-            Direction direction, 
-            int health, 
-            int maxHealth)
+            SpriteBatch spriteBatch,
+            Rectangle destination,
+            Direction direction,
+            int health,
+            int maxHealth,
+            Color tint)
         {
-            Color drawColor = hitFlashTimer > 0f ? Color.Red : Color.White;
+            Color drawColor = hitFlashTimer > 0f ? Color.Red : tint;
             spriteBatch.Draw(spriteSheet, destination, GetSourceRectangle(direction, IsEnraged(health, maxHealth)), drawColor);
         }
 
@@ -200,17 +207,17 @@ namespace _3902sprint0
         {
             switch (State)
             {
-                case AnimationState.Attack: 
+                case AnimationState.Attack:
                     return AttackStartColumn;
-                case AnimationState.Telegraph: 
+                case AnimationState.Telegraph:
                     return BossTelegraphStartColumn;
-                case AnimationState.Leap: 
+                case AnimationState.Leap:
                     return BossLeapStartColumn;
-                case AnimationState.Spit: 
+                case AnimationState.Spit:
                     return BossSpitStartColumn;
-                case AnimationState.Summon: 
+                case AnimationState.Summon:
                     return BossSummonStartColumn;
-                default: 
+                default:
                     return BossRecoverStartColumn;
             }
         }
@@ -221,7 +228,7 @@ namespace _3902sprint0
             int y;
             switch (State)
             {
-                case AnimationState.Walk: 
+                case AnimationState.Walk:
                     y = GetDirectionRow(direction) * frameSize; break;
                 case AnimationState.Attack:
                     x = (AttackStartColumn + currentFrame) * frameSize;
@@ -235,9 +242,9 @@ namespace _3902sprint0
                     x = (GetTimedStartColumn() + currentFrame) * frameSize;
                     y = GetDirectionRow(direction) * frameSize;
                     break;
-                case AnimationState.Death: 
+                case AnimationState.Death:
                     y = DeathRow * frameSize; break;
-                default: 
+                default:
                     y = IdleRow * frameSize; break;
             }
 
@@ -252,21 +259,21 @@ namespace _3902sprint0
         {
             switch (direction)
             {
-                case Direction.Up: 
+                case Direction.Up:
                     return 4;
-                case Direction.UpRight: 
+                case Direction.UpRight:
                     return 3;
-                case Direction.Right: 
+                case Direction.Right:
                     return 2;
-                case Direction.DownRight: 
+                case Direction.DownRight:
                     return 1;
-                case Direction.Down: 
+                case Direction.Down:
                     return 0;
-                case Direction.DownLeft: 
+                case Direction.DownLeft:
                     return 7;
                 case Direction.Left:
                     return 6;
-                case Direction.UpLeft: 
+                case Direction.UpLeft:
                     return 5;
                 default:
                     return 0;

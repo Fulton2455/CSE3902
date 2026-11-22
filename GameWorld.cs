@@ -54,6 +54,7 @@ namespace _3902sprint0
         private readonly Compass compass;
         private readonly CompassHUD compassHUD;
         private RoomSide? compassDir;
+        private bool level2StairsUsed;
 
         // Minimap
         private readonly RoomVisitTracker visitTracker;
@@ -204,6 +205,7 @@ namespace _3902sprint0
 
             Player.SetEnemyManager(enemyManager);
             enemyManager.SetBombManager(bombManager);
+            enemyManager.SetStoneTextures(assets.EnemyToadTexture, assets.EnemyZombieTexture);
 
             enemyManager.SetMovementBounds(roomBounds);
             chests.SetMovementBounds(roomBounds);
@@ -339,8 +341,20 @@ namespace _3902sprint0
             foreach (var tile in instance.Room.Tiles)
             {
                 if (tile is StairsTile stairs)
-                    stairs.Traversed += levelProgression.OnStairsTraversed;
+                    stairs.Traversed += OnStairsTraversed;
             }
+        }
+
+        // The Level 2 staircase is a one-way transition for now. The guard prevents
+        // repeated collision notifications from repeatedly entering the new room.
+        private void OnStairsTraversed(StairsTile stairs)
+        {
+            if (level2StairsUsed)
+                return;
+
+            level2StairsUsed = true;
+            levelProgression.OnStairsTraversed(stairs);
+            roomManager.EnterRoom("d2_a1");
         }
 
         private void OnRoomEntered(RoomInstance instance)
