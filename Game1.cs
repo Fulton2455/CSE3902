@@ -15,7 +15,7 @@ namespace _3902sprint0
             OperatingSystem.IsWindows();
 
         private readonly GraphicsDeviceManager deviceManager;
-
+        private AchievementManager achievements;
         private SpriteBatch spriteBatch;
         private RenderTarget2D sceneTarget;
         private bool applyingWindowSize;
@@ -68,9 +68,20 @@ namespace _3902sprint0
                 GraphicsDevice.PresentationParameters.BackBufferHeight);
 
             SoundManager.LoadContent(Content);
+           
 
             assets = new GameAssets();
             assets.Load(Content, GraphicsDevice);
+
+            achievements = new AchievementManager(
+               "player1", //(could use a sign in to make new accounts)
+               assets.WhitePixel,
+               assets.GameFont,
+               ScreenScaler.GetRoomBounds());
+
+            achievements.Register(new AchievementDefinition("test_unlock", "Test", "Achievements work!"));
+            achievements.Register(new AchievementDefinition("rupees_100", "Rich", "Collect 30 rupees", goal: 30)); //currently not implemented
+            achievements.Register(new AchievementDefinition("frog_slayer", "frog slayer", "kill the first boss")); //currently not implemented
 
             screens = new GameScreenManager(
                 this,
@@ -79,7 +90,8 @@ namespace _3902sprint0
                 assets.WhitePixel,
                 new Point(
                     ScreenScaler.VirtualWidth,
-                    ScreenScaler.VirtualHeight));
+                    ScreenScaler.VirtualHeight),
+                achievements);
 
             base.LoadContent();
         }
@@ -129,7 +141,8 @@ namespace _3902sprint0
             world = new GameWorld(
                 GraphicsDevice,
                 Content,
-                assets);
+                assets,
+                achievements);
 
             currentPlayer = world.Player;
         }

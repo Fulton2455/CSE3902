@@ -54,6 +54,7 @@ namespace _3902sprint0
         private readonly Compass compass;
         private readonly CompassHUD compassHUD;
         private RoomSide? compassDir;
+        private readonly AchievementManager achievements;
 
         // Minimap
         private readonly RoomVisitTracker visitTracker;
@@ -71,9 +72,11 @@ namespace _3902sprint0
         public GameWorld(
             GraphicsDevice graphicsDevice,
             ContentManager content,
-            GameAssets assets)
+            GameAssets assets,
+            AchievementManager achievements)
         {
             this.graphicsDevice = graphicsDevice;
+            this.achievements = achievements;
 
             debugOverlay = new DebugOverlay(graphicsDevice);
             levelProgression = new LevelProgression();
@@ -201,7 +204,7 @@ namespace _3902sprint0
                 assets.EnemyToadTexture,
                 assets.ShockwavePixel,
                 fireballs);
-
+          
             Player.SetEnemyManager(enemyManager);
             enemyManager.SetBombManager(bombManager);
 
@@ -268,7 +271,7 @@ namespace _3902sprint0
             enemyManager.update(
                 gameTime,
                 Player.GetTerrainAcceleration());
-
+            achievements.Update(gameTime);
             combatResolver.Update();
         }
 
@@ -322,7 +325,7 @@ namespace _3902sprint0
                 enemyManager,
                 fireballs,
                 chests);
-
+            achievements.Draw(spriteBatch);
             EffectMessage.Draw(
                 spriteBatch,
                 Player.getPosition() - new Vector2(0, 90));
@@ -346,7 +349,7 @@ namespace _3902sprint0
         private void OnRoomEntered(RoomInstance instance)
         {
             Player.SetRoom(instance.Room);
-
+            achievements.Unlock("test_unlock");
             // Update chest room
             chests.SetRoom(
                 instance.Room,

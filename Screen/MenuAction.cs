@@ -9,6 +9,7 @@
         Resume,
         Restart,
         MainMenu,
+        OpenAchievements,
         Quit
     }
 }

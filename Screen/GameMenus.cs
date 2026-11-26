@@ -13,7 +13,11 @@ namespace _3902sprint0
                 [GameScreenState.Start] = new MenuDefinition("A KNIGHT'S QUEST", true,
                     new MenuButton("START", MenuAction.StartGame),
                     new MenuButton("SETTINGS", MenuAction.OpenSettings),
-                    new MenuButton("QUIT", MenuAction.Quit)),
+                    new MenuButton("QUIT", MenuAction.Quit),
+                    new MenuButton("ACHIEVEMENTS", MenuAction.OpenAchievements)),
+
+                [GameScreenState.Achievements] = new MenuDefinition("ACHIEVEMENTS", true,
+                    new MenuButton("BACK", MenuAction.Back)),
 
                 [GameScreenState.Settings] = new MenuDefinition("SETTINGS", true,
                     new MenuButton("BACK", MenuAction.Back)),

@@ -34,6 +34,11 @@ namespace _3902sprint0
                     Current = GameScreenState.Settings;
                     break;
 
+                case MenuAction.OpenAchievements:
+                    screenBeforeSettings = Current;
+                    Current = GameScreenState.Achievements;
+                    break;
+
                 case MenuAction.Back:
                     Current = screenBeforeSettings;
                     break;

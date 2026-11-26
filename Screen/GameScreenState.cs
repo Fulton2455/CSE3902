@@ -6,6 +6,7 @@
         Settings,
         Playing,
         Paused,
+        Achievements,
         Death
     }
 }
