@@ -4,6 +4,7 @@
     {
         Start,
         Settings,
+        Achievements,
         Playing,
         Paused,
         Death,
