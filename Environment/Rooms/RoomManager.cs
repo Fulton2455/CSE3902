@@ -28,6 +28,8 @@ namespace _3902sprint0.Environment.Rooms
         public event Action<RoomInstance> RoomCreated;
         //Raised every time the player arrives in a room 
         public event Action<RoomInstance> RoomEntered;
+        //Raised once, when the player touches the dungeon's relic.
+        public event Action RelicCollected;
 
         public RoomManager(DungeonMap dungeon, RoomBuilder builder)
         {
@@ -58,6 +60,7 @@ namespace _3902sprint0.Environment.Rooms
             Rectangle hitbox = player.Bounds;
             foreach (KeyPickup key in Current.Keys)
                 key.Update(hitbox, keyHolder, player);
+            if (Current.Relic != null && Current.Relic.TryCollect(hitbox)) RelicCollected?.Invoke();
 
             foreach (RoomExit exit in Current.Exits)
             {
@@ -69,10 +72,11 @@ namespace _3902sprint0.Environment.Rooms
             }
         }
 
-        public void DrawPickups(SpriteBatch spriteBatch)
+        public void DrawPickups(SpriteBatch spriteBatch, GameTime gameTime)
         {
-            foreach (KeyPickup key in Current.Keys)
-                key.Draw(spriteBatch);
+            foreach (KeyPickup key in Current.Keys) key.Draw(spriteBatch);
+
+            Current.Relic?.Draw(spriteBatch, gameTime);
         }
 
         private void Travel(RoomExit exit)

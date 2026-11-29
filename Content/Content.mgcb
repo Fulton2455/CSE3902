@@ -468,3 +468,8 @@
 /processorParam:Version=3.8.5.1
 /build:sounds/SwordSwing.wav
 
+#begin items/relic.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyEnabled=False
+/build:items/relic.png

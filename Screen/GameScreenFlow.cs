@@ -61,12 +61,22 @@ namespace _3902sprint0
             else if (Current == GameScreenState.Paused)
                 Current = GameScreenState.Playing;
         }
-
-        /// <summary>Shows the game-over screen if the player was playing.</summary>
         public void ShowDeathScreen()
         {
+            ShowEndScreen(GameScreenState.Death);
+        }
+
+        /// <summary>Shows the victory screen if the player was playing.</summary>
+        public void ShowVictoryScreen()
+        {
+            ShowEndScreen(GameScreenState.Victory);
+        }
+
+        // End-of-run screens only replace the playing screen; they never interrupt a menu.
+        private void ShowEndScreen(GameScreenState endScreen)
+        {
             if (Current == GameScreenState.Playing)
-                Current = GameScreenState.Death;
+                Current = endScreen;
         }
     }
 }

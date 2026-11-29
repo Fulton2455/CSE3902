@@ -16,6 +16,8 @@ namespace _3902sprint0.NPCs
             public Func<Iitem> CreateItem { get; }
             public Action PurchaseAction { get; }
 
+            
+
             // Use this constructor when the purchase creates an inventory item.
             public ShopOffer(string name, int price, Func<Iitem> createItem)
             {
@@ -41,7 +43,12 @@ namespace _3902sprint0.NPCs
         private readonly Texture2D oldManTexture;
         private readonly SpriteFont font;
         private readonly Action<int> updateBombHud;
-        private readonly OldMan oldMan = new OldMan(new Vector2(900, 480));
+        private const int CellSize = 64;
+        private const int middleFireCol = 14;
+        private const int middleFireRow = 6;
+        private static readonly Vector2 ShopkeeperPosition = new Vector2(middleFireCol * CellSize, middleFireRow * CellSize);
+
+        private readonly OldMan oldMan = new OldMan(ShopkeeperPosition);
         private readonly ShopOffer[] offers;
         private bool previousInteract;
         private bool previousBuy1;
@@ -52,6 +59,8 @@ namespace _3902sprint0.NPCs
         private string statusMessage = "";
         private float statusTimer;
         private const float InteractionDistance = 145f;
+
+        public string oldManRoom = "d1_a3";
 
         public NPCmanager(Player player, Inventory inventory, RoomManager rooms,
             Texture2D pixel, SpriteFont font, Texture2D panaceaTexture,
@@ -82,7 +91,7 @@ namespace _3902sprint0.NPCs
 
         public void Update(GameTime gameTime)
         {
-            bool inShopRoom = rooms.Current.Data.Id == "d1_c6";
+            bool inShopRoom = rooms.Current.Data.Id == oldManRoom;
             bool nearby = inShopRoom && Vector2.Distance(player.getPosition(), oldMan.Position) <= InteractionDistance;
             KeyboardState keys = Keyboard.GetState();
             bool interact = keys.IsKeyDown(Keys.E);
@@ -149,7 +158,7 @@ namespace _3902sprint0.NPCs
 
         public void Draw(SpriteBatch spriteBatch)
         {
-            if (rooms.Current.Data.Id != "d1_c6") return;
+            if (rooms.Current.Data.Id != oldManRoom) return;
 
             oldMan.Draw(spriteBatch, oldManTexture);
 

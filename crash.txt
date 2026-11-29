@@ -1,8 +1,15 @@
-System.IO.InvalidDataException: Room 'd1_f2': missing '---' line before the grid
-   at _3902sprint0.Environment.Rooms.RoomFileParser.Parse(String id, IEnumerable`1 lines) in C:\Users\conno\OneDrive\Documents\GitHub\CSE3902\Environment\Rooms\RoomFileParser.cs:line 36
-   at _3902sprint0.Environment.Rooms.DungeonMap.LoadFromDirectory(String directory) in C:\Users\conno\OneDrive\Documents\GitHub\CSE3902\Environment\Rooms\DungeonMap.cs:line 34
-   at _3902sprint0.Game1.LoadContent() in C:\Users\conno\OneDrive\Documents\GitHub\CSE3902\Game1.cs:line 138
-   at _3902sprint0.Game1.Initialize() in C:\Users\conno\OneDrive\Documents\GitHub\CSE3902\Game1.cs:line 101
-   at Microsoft.Xna.Framework.Game.DoInitialize()
+System.IO.InvalidDataException: Room 'd1_f2': West door must be exactly 4 cells, found 5
+   at _3902sprint0.Environment.Rooms.RoomFileParser.AddRun(String id, List`1 doors, RoomSide side, String border) in C:\Users\conno\OneDrive\Documents\GitHub\CSE3902\Environment\Rooms\RoomFileParser.cs:line 150
+   at _3902sprint0.Environment.Rooms.RoomFileParser.ScanDoors(String id, List`1 rows) in C:\Users\conno\OneDrive\Documents\GitHub\CSE3902\Environment\Rooms\RoomFileParser.cs:line 129
+   at _3902sprint0.Environment.Rooms.RoomFileParser.Parse(String id, IEnumerable`1 lines) in C:\Users\conno\OneDrive\Documents\GitHub\CSE3902\Environment\Rooms\RoomFileParser.cs:line 51
+   at _3902sprint0.Environment.Rooms.DungeonMap.LoadFromDirectory(String directory) in C:\Users\conno\OneDrive\Documents\GitHub\CSE3902\Environment\Rooms\DungeonMap.cs:line 35
+   at _3902sprint0.GameWorld..ctor(GraphicsDevice graphicsDevice, ContentManager content, GameAssets assets) in C:\Users\conno\OneDrive\Documents\GitHub\CSE3902\GameWorld.cs:line 119
+   at _3902sprint0.Game1.StartNewGame() in C:\Users\conno\OneDrive\Documents\GitHub\CSE3902\Game1.cs:line 126
+   at _3902sprint0.GameScreenFlow.Apply(MenuAction action) in C:\Users\conno\OneDrive\Documents\GitHub\CSE3902\Screen\GameScreenFlow.cs:line 23
+   at _3902sprint0.GameScreenManager.Update() in C:\Users\conno\OneDrive\Documents\GitHub\CSE3902\Screen\GameScreenManager.cs:line 51
+   at _3902sprint0.Game1.Update(GameTime gameTime) in C:\Users\conno\OneDrive\Documents\GitHub\CSE3902\Game1.cs:line 89
+   at Microsoft.Xna.Framework.Game.DoUpdate(GameTime gameTime)
+   at Microsoft.Xna.Framework.Game.Tick()
+   at Microsoft.Xna.Framework.SdlGamePlatform.RunLoop()
    at Microsoft.Xna.Framework.Game.Run(GameRunBehavior runBehavior)
    at _3902sprint0.Program.Main() in C:\Users\conno\OneDrive\Documents\GitHub\CSE3902\Program.cs:line 13

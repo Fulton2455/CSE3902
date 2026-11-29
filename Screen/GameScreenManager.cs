@@ -71,5 +71,9 @@ namespace _3902sprint0
         {
             flow.ShowDeathScreen();
         }
+        public void ShowVictoryScreen()
+        {
+            flow.ShowVictoryScreen();
+        }
     }
 }

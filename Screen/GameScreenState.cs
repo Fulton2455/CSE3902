@@ -6,7 +6,7 @@
         Settings,
         Playing,
         Paused,
-        Achievements,
-        Death
+        Death,
+        Victory
     }
 }

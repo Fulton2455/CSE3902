@@ -98,15 +98,12 @@ namespace _3902sprint0
         protected override void Update(GameTime gameTime)
         {
             screens.Update();
-
-            if (screens.IsPlaying && world != null)
+            if (screens.IsPlaying)
             {
                 world.Update(gameTime);
-
-                if (world.IsDeathAnimationFinished)
-                    screens.ShowDeathScreen();
+                if (world.IsDeathAnimationFinished) screens.ShowDeathScreen();
+                else if (world.IsVictoryComplete) screens.ShowVictoryScreen();
             }
-
             base.Update(gameTime);
         }
 

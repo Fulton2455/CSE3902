@@ -1,4 +1,3 @@
-
 using System;
 using System.IO;
 using System.Linq;
@@ -60,9 +59,13 @@ namespace _3902sprint0
         private readonly RoomVisitTracker visitTracker;
         private readonly MapHUD mapHUD;
 
+        private bool relicCollected;
+
         public Player Player { get; }
 
         public bool IsDeathAnimationFinished => Player.HasFinishedDying;
+
+       
 
         public Color BackgroundColor => Player.Terrain.terrainColor;
 
@@ -125,7 +128,8 @@ namespace _3902sprint0
             var roomTextures = new RoomTextures(
                 assets.EnvironmentSpriteSheet,
                 content.Load<Texture2D>("environment/doors"),
-                content.Load<Texture2D>("items/smallKey"));
+                content.Load<Texture2D>("items/smallKey"),
+                content.Load<Texture2D>("items/relic"));
 
             roomManager = new RoomManager(
                 dungeon,
@@ -133,6 +137,7 @@ namespace _3902sprint0
 
             roomManager.RoomCreated += OnRoomCreated;
             roomManager.RoomEntered += OnRoomEntered;
+            roomManager.RelicCollected += OnRelicCollected;
 
             // Minimap. Must subscribe before roomManager.Begin, which raises the first RoomEntered.
             visitTracker = new RoomVisitTracker(roomManager);
@@ -238,6 +243,7 @@ namespace _3902sprint0
 
         public void Update(GameTime gameTime)
         {
+            if (victoryTimer > 0f) victoryTimer = Math.Max(0f, victoryTimer - (float)gameTime.ElapsedGameTime.TotalSeconds);
             levelProgression.Update(gameTime);
 
             EffectMessage.Update(gameTime);
@@ -283,7 +289,7 @@ namespace _3902sprint0
                 Player.Terrain.currentState);
 
             roomManager.CurrentRoom.Draw(spriteBatch);
-            roomManager.DrawPickups(spriteBatch);
+            roomManager.DrawPickups(spriteBatch, gameTime);
 
             Player.Draw(spriteBatch);
 
@@ -369,6 +375,18 @@ namespace _3902sprint0
             inventory.ResetItemToggle();
             fireballs.clearFireballs();
             bombManager.Clear();
+        }
+
+        private const float VictoryDelaySeconds = 1.5f;   // long enough to see the pickup pose
+        private float victoryTimer = -1f;                  // negative until the relic is taken
+
+        /// <summary>True a moment after the relic was taken, so the pickup pose gets to play.</summary>
+        public bool IsVictoryComplete => victoryTimer == 0f;
+
+        private void OnRelicCollected()
+        {
+            victoryTimer = VictoryDelaySeconds;
+            Player.CelebratePickup();
         }
 
         private bool HasLivingEnemies()
