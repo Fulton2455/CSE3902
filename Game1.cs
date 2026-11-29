@@ -79,9 +79,8 @@ namespace _3902sprint0
                assets.GameFont,
                ScreenScaler.GetRoomBounds());
 
-            achievements.Register(new AchievementDefinition("test_unlock", "Test", "Achievements work!"));
-            achievements.Register(new AchievementDefinition("rupees_100", "Rich", "Collect 30 rupees", goal: 30)); //currently not implemented
-            achievements.Register(new AchievementDefinition("frog_slayer", "frog slayer", "kill the first boss")); //currently not implemented
+            achievements = new AchievementManager("player1", assets.WhitePixel, assets.GameFont, ScreenScaler.GetRoomBounds());
+            Achievements.Initialize(achievements);
 
             screens = new GameScreenManager(
                 this,

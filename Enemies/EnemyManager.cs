@@ -242,7 +242,13 @@ out Vector2 spawnPosition)
         		if (enemy.IsDead)
         		{
             		enemies.RemoveAt(i);
-            		continue;
+                    Achievements.Slayer(11);
+                    if (enemy.
+                        Type == EnemyType.ToadBoss)
+                    {
+                        Achievements.ToadKilled();
+                    }
+                    continue;
         		}
 
         		if (enemy.bounds.Intersects(player.Bounds) && enemy.CanDamagePlayer)

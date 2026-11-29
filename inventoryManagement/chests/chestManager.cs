@@ -49,8 +49,6 @@ namespace _3902sprint0
             this.player = player;
         }
 
-        // Call this once after creating the manager, before any chests are created
-        // (SetRoom creates a chest the first time a room is entered).
         public void SetConfirmationWindow(ItemConfirmationWindow window)
         {
             this.confirmationWindow = window;

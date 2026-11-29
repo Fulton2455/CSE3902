@@ -31,6 +31,7 @@ namespace _3902sprint0
             {
                 IsCollected = true;
                 player.RupeeCount++;
+                Achievements.RupeeCollected(1);
             }
         }
 

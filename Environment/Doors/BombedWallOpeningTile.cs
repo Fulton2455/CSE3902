@@ -20,6 +20,8 @@ namespace _3902sprint0.Environment.Doors
 
             IsOpened = true;
             ShowOpen();
+            Achievements.Bombed();
+
         }
 
         public void ForceOpen()

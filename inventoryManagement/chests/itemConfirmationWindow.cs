@@ -29,7 +29,6 @@ namespace _3902sprint0
             this.font = font;
         }
 
-        /// <summary>Opens the window for the given item. Exactly one callback fires when the player chooses.</summary>
         public void Open(Iitem item, Action<Iitem> onKeep, Action<Iitem> onDiscard, int discardReward = 0)
         {
             this.discardReward = discardReward;
@@ -38,8 +37,6 @@ namespace _3902sprint0
             this.onDiscard = onDiscard;
             IsOpen = true;
 
-            // Treat keys already held when the window opens as "previously pressed"
-            // so the click/keypress that opened it can't instantly choose an option.
             KeyboardState keys = Keyboard.GetState();
             previousKeep = IsKeepDown(keys);
             previousDiscard = IsDiscardDown(keys);
@@ -85,7 +82,6 @@ namespace _3902sprint0
             if (!IsOpen || item == null) return;
 
             Rectangle box = new Rectangle(300, 785, 1220, 340);
-            // Color * float scales alpha correctly for premultiplied blending. Lower PanelOpacity for more see-through.
             spriteBatch.Draw(pixel, box, new Color(15, 15, 25) * PanelOpacity);
             spriteBatch.Draw(pixel, new Rectangle(box.X, box.Y, box.Width, 4), Color.Goldenrod);
             spriteBatch.DrawString(font, "CHEST FOUND AN ITEM", new Vector2(box.X + 28, box.Y + 18), Color.Gold);

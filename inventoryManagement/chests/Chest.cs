@@ -122,6 +122,7 @@ namespace _3902sprint0
                 new Vector2(Location.X + 24, Location.Y - 10));
             OpenChest();
             player.CelebratePickup();
+            Achievements.ItemCollected();
         }
 
         // Discarded items are removed from the pool for good, and the chest opens empty.
@@ -131,6 +132,7 @@ namespace _3902sprint0
             player.BombCount++;
             database.items.Remove(item);
             database.refusedItems.Add(item);
+            Achievements.RupeeCollected(3);
             player.RupeeCount += DiscardRupeeReward;
 
             ChestMessage.Show("Discarded " + item.Name + " (+" + DiscardRupeeReward + " rupees)", Color.Gray,
@@ -144,6 +146,7 @@ namespace _3902sprint0
             {
                 isOpen = true;
                 ChestSprite1.Open();
+                Achievements.ChestOpened();
             }
         }
         //test methods
@@ -158,6 +161,7 @@ namespace _3902sprint0
             }
 
             GiveItem();
+            Achievements.ItemCollected();
             return true;
         }
 

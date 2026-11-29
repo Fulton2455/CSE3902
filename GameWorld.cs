@@ -254,7 +254,8 @@ namespace _3902sprint0
             npcManager.Update(gameTime);
             neutralProjectiles.Update(gameTime);
             shutterController.Update();
-
+            if (Player.HasCompass)
+                Achievements.CompassFound();
             // Bomb behavior
             bombManager.Update(gameTime);
             explosionWallBreaker.Update();
