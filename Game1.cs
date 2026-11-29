@@ -94,8 +94,6 @@ namespace _3902sprint0
                 else if (world.IsVictoryComplete) screens.ShowVictoryScreen();
             }
             base.Update(gameTime);
-            if (world != null)
-            Window.Title = $"state:{screens.State} victory:{world.IsVictoryComplete} celebrating:{world.Player.IsCelebrating}";
         }
 
         protected override void Draw(GameTime gameTime)
