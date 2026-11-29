@@ -46,10 +46,11 @@ namespace _3902sprint0.Environment.Rooms
 
             var keys = new List<KeySpawn>();
             Point? spawn = null;
-            ScanInterior(id, rows, keys, ref spawn);
+            Point? relic = null;
+            ScanInterior(id, rows, keys, ref spawn, ref relic);
             List<DoorRun> doors = ScanDoors(id, rows);
 
-            return new RoomData(id, rows, links, enemies, doors, keys, spawn, roomTerrain);
+            return new RoomData(id, rows, links, enemies, doors, keys, spawn, relic, roomTerrain);
         }
 
         private static terrain.terrainState? ParseHeader(string id, List<KeyValuePair<string, string>> header,
@@ -87,7 +88,7 @@ namespace _3902sprint0.Environment.Rooms
             return roomTerrain;
         }
 
-        private static void ScanInterior(string id, List<string> rows, List<KeySpawn> keys, ref Point? spawn)
+        private static void ScanInterior(string id, List<string> rows, List<KeySpawn> keys, ref Point? spawn, ref Point? relic)
         {
             int cols = rows[0].Length;
             for (int r = 0; r < rows.Count; r++)
@@ -107,6 +108,11 @@ namespace _3902sprint0.Environment.Rooms
                 }
                 else if (ch == RoomLegend.KeyholeKey) keys.Add(new KeySpawn(new Point(c, r), LockType.Keyhole));
                 else if (ch == RoomLegend.DiamondKey) keys.Add(new KeySpawn(new Point(c, r), LockType.Diamond));
+                else if (ch == RoomLegend.Relic)
+                {
+                if (relic.HasValue) throw Error(id, $"second relic at ({c},{r})");
+                relic = new Point(c, r);
+                }
             }
         }
 

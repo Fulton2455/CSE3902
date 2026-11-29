@@ -24,8 +24,12 @@ namespace _3902sprint0
                     new MenuButton("SETTINGS", MenuAction.OpenSettings),
                     new MenuButton("MAIN MENU", MenuAction.MainMenu)),
 
-                [GameScreenState.Death] = new MenuDefinition("GAME OVER", false,
+                    [GameScreenState.Death] = new MenuDefinition("GAME OVER", false,
                     new MenuButton("RESTART", MenuAction.Restart),
+                    new MenuButton("MAIN MENU", MenuAction.MainMenu)),
+
+                [GameScreenState.Victory] = new MenuDefinition("RELIC FOUND!", false,
+                    new MenuButton("PLAY AGAIN", MenuAction.Restart),
                     new MenuButton("MAIN MENU", MenuAction.MainMenu))
             };
 
