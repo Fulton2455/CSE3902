@@ -11,6 +11,7 @@ namespace _3902sprint0.Environment.Rooms
         public RoomSide Side { get; }
         public DoorKind Kind { get; }
         public int StartIndex { get; }
+        
 
         public DoorRun(RoomSide side, DoorKind kind, int startIndex)
         {
@@ -43,6 +44,7 @@ namespace _3902sprint0.Environment.Rooms
         public IReadOnlyList<DoorRun> Doors { get; }
         public IReadOnlyList<KeySpawn> KeySpawns { get; }
         public Point? PlayerSpawn { get; }
+        public Point? RelicCell { get; }
         //Terrain applied when the player enters this room; null keeps the current terrain.
         public terrain.terrainState? Terrain { get; }
 
@@ -50,7 +52,7 @@ namespace _3902sprint0.Environment.Rooms
 
         public RoomData(string id, IReadOnlyList<string> rows,
             IReadOnlyDictionary<RoomSide, string> links, IReadOnlyList<EnemyType> enemies,
-            IReadOnlyList<DoorRun> doors, IReadOnlyList<KeySpawn> keySpawns, Point? playerSpawn,
+            IReadOnlyList<DoorRun> doors, IReadOnlyList<KeySpawn> keySpawns, Point? playerSpawn, Point? relicCell,
             terrain.terrainState? terrainState)
         {
             Id = id;
@@ -60,6 +62,7 @@ namespace _3902sprint0.Environment.Rooms
             Doors = doors;
             KeySpawns = keySpawns;
             PlayerSpawn = playerSpawn;
+            RelicCell = relicCell;
             Terrain = terrainState;
         }
 

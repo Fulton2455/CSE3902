@@ -71,7 +71,7 @@ namespace _3902sprint0
         public bool IsAttacking => PlayerSprite1.IsAnimation(PlayerSprite.AnimationState.Attack);
 
         private bool IsHurt => PlayerSprite1.IsAnimation(PlayerSprite.AnimationState.Hurt);
-        private bool IsCelebrating => PlayerSprite1.IsAnimation(PlayerSprite.AnimationState.Pickup);
+        public bool IsCelebrating => PlayerSprite1.IsAnimation(PlayerSprite.AnimationState.Pickup);
         private bool IsBusy => IsAttacking || PlayerSprite1.IsAnimation(PlayerSprite.AnimationState.UseItem);
 
         public Player(Vector2 startingLocation, Inventory inventory, InventoryHUD inventoryHUD, fireballManager fireballManager, chestManager chestManager)

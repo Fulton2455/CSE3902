@@ -38,9 +38,12 @@ namespace _3902sprint0.Environment.Rooms
             var keys = new List<KeyPickup>();
             foreach (KeySpawn spawn in data.KeySpawns)
                 keys.Add(new KeyPickup(textures.SmallKey, CellCenter(spawn.Cell.X, spawn.Cell.Y), spawn.Lock));
+            RelicPickup relic = data.RelicCell.HasValue
+            ? new RelicPickup(textures.Relic, CellCenter(data.RelicCell.Value.X, data.RelicCell.Value.Y))
+            : null;
 
             Point spawnCell = data.PlayerSpawn ?? new Point(cols / 2, rows / 2);
-            return new RoomInstance(data, room, exits, shutters, keys, CellCenter(spawnCell.X, spawnCell.Y));
+            return new RoomInstance(data, room, exits, shutters, keys, CellCenter(spawnCell.X, spawnCell.Y), relic);
         }
 
         private void AddFixedTiles(RoomData data, Room room)

@@ -15,15 +15,17 @@ namespace _3902sprint0.Environment.Rooms
         public IReadOnlyList<ShutterDoorTile> Shutters { get; }
         public IReadOnlyList<KeyPickup> Keys { get; }
         public Vector2 PlayerSpawn { get; }
+        public RelicPickup Relic { get; }
 
         public RoomInstance(RoomData data, Room room, IReadOnlyList<RoomExit> exits,
-            IReadOnlyList<ShutterDoorTile> shutters, IReadOnlyList<KeyPickup> keys, Vector2 playerSpawn)
+            IReadOnlyList<ShutterDoorTile> shutters, IReadOnlyList<KeyPickup> keys, Vector2 playerSpawn, RelicPickup relic)
         {
             Data = data;
             Room = room;
             Exits = exits;
             Shutters = shutters;
             Keys = keys;
+            Relic = relic;
             PlayerSpawn = playerSpawn;
         }
     }

@@ -12,6 +12,7 @@ namespace _3902sprint0.Environment.Rooms
         public const char KeyholeKey = 'k';
         public const char DiamondKey = 'l';
         public const string HeaderSeparator = "---";
+        public const char Relic = 'R';
 
         public static readonly IReadOnlyDictionary<char, TileType> Tiles = new Dictionary<char, TileType>
         {
@@ -35,7 +36,7 @@ namespace _3902sprint0.Environment.Rooms
 
         public static bool IsKnown(char c)
         {
-            return c == Floor || c == PlayerSpawn || c == KeyholeKey || c == DiamondKey
+            return c == Floor || c == PlayerSpawn || c == KeyholeKey || c == DiamondKey || c==Relic
                 || Tiles.ContainsKey(c) || Doors.ContainsKey(c);
         }
     }
