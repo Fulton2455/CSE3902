@@ -18,8 +18,7 @@
         public static void Initialize(AchievementManager achievementManager)
         {
             manager = achievementManager;
-
-            manager.Register(new AchievementDefinition(TestUnlock, "Test", "Achievements work!"));
+            
             manager.Register(new AchievementDefinition(FirstChest, "Treasure Hunter", "Open your first chest"));
             manager.Register(new AchievementDefinition(FoundCompass, "Navigator", "Find the compass"));
             manager.Register(new AchievementDefinition(Rupees, "Rich", "Collect 100 rupees", goal: 100));
