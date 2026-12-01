@@ -19,6 +19,9 @@ namespace _3902sprint0
         private readonly EnemyType enemyType;
         private readonly IEnemyTileInteraction tileInteraction;
         private readonly Room room;
+        private readonly EnemyBuffs buffs = new EnemyBuffs();
+
+        private static readonly Color DormantTint = new Color(110, 110, 120);
 
         private int health;
         private int maxHealth;
@@ -117,8 +120,36 @@ namespace _3902sprint0
         {
             get
             {
-                return damageCooldown <= 0f && !IsDying && !IsDead;
+                return damageCooldown <= 0f && !IsDying && !IsDead && !IsDormant && damage > 0;
 
+            }
+        }
+        public EnemyBuffs Buffs
+        {
+            get
+            {
+                return buffs;
+            }
+        }
+        public bool IsDormant
+        {
+            get
+            {
+                return enemyAI is IAwakenable awakenable && awakenable.IsDormant;
+            }
+        }
+        public bool IsAwakening
+        {
+            get
+            {
+                return enemyAI is IAwakenable awakenable && awakenable.IsAwakening;
+            }
+        }
+        public bool IgnoresProjectiles
+        {
+            get
+            {
+                return buffs.IsInvisible;
             }
         }
         public bool IsDying
@@ -197,7 +228,9 @@ namespace _3902sprint0
         }
         public void Update(GameTime gameTime, float terrainAcceleration)
         {
+            enemySprite.Frozen = IsDormant && !IsDying;
             enemySprite.Update(gameTime);
+            buffs.Update(gameTime);
             Player player = Game1.currentPlayer;
             if (player == null || player.IsDead)
             {
@@ -250,8 +283,13 @@ namespace _3902sprint0
         }
         public void TakeDamage(int damageAmount)
         {
-            if (IsDying || IsDead)
+            if (IsDying || IsDead || IsDormant)
                 return;
+
+            int remaining = buffs.AbsorbDamage(damageAmount);
+            if (damageAmount > 0 && remaining <= 0)
+                return;
+            damageAmount = remaining;
 
             health -= damageAmount;
             enemySprite.RegisterHit();
@@ -263,6 +301,27 @@ namespace _3902sprint0
                 velocity = Vector2.Zero;
                 enemySprite.StartDeath();
             }
+        }
+        public void Heal(int amount)
+        {
+            if (IsDying || IsDead || amount <= 0)
+                return;
+
+            health = System.Math.Min(maxHealth, health + amount);
+        }
+        public void Awaken()
+        {
+            if (enemyAI is IAwakenable awakenable)
+                awakenable.Awaken();
+        }
+        public void Kill()
+        {
+            if (IsDying || IsDead)
+                return;
+
+            health = 0;
+            velocity = Vector2.Zero;
+            enemySprite.StartDeath();
         }
         public void StopMovement()
         {
@@ -310,10 +369,11 @@ namespace _3902sprint0
             {
                 direction.Normalize();
                 velocity += direction * terrainAcceleration * elapsedSeconds;
-                if (velocity.Length() > movementSpeed)
+                float maxSpeed = movementSpeed * buffs.SpeedMultiplier;
+                if (velocity.Length() > maxSpeed)
                 {
                     velocity.Normalize();
-                    velocity *= movementSpeed;
+                    velocity *= maxSpeed;
                 }
                 SetDirectionFromVector(direction);
                 enemySprite.SetState(EnemySprite.AnimationState.Walk);
@@ -499,9 +559,17 @@ namespace _3902sprint0
             );
         }
 
+        private Color GetTint()
+        {
+            if (enemyAI is IAwakenable awakenable && awakenable.IsDormant)
+                return Color.Lerp(DormantTint, Color.White, awakenable.AwakenProgress);
+
+            return buffs.GetTint();
+        }
+
         public void Draw(SpriteBatch spriteBatch)
         {
-            enemySprite.Draw(spriteBatch, destinationRectangle, currentDirection, health, maxHealth);
+            enemySprite.Draw(spriteBatch, destinationRectangle, currentDirection, health, maxHealth, GetTint());
         }
     }
 }

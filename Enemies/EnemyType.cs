@@ -1,15 +1,17 @@
 ﻿namespace _3902sprint0
 {
-	public enum EnemyType
+    public enum EnemyType
 
-	{
-		Basic,
-		Chaser,
-		Fleeing,
-		Erratic,
-		ToadBoss,
-		BossMinion
+    {
+        Basic,
+        Chaser,
+        Fleeing,
+        Erratic,
+        ToadBoss,
+        BossMinion,
+        StoneBoss,
+        StoneStatue
 
 
-	}
+    }
 }
