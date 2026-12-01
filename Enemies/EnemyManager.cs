@@ -402,7 +402,7 @@ out Vector2 spawnPosition)
         		if (enemy.IsDead)
         		{
             		enemies.RemoveAt(i);
-                    Achievements.Slayer(11);
+                    Achievements.Slayer(1);
                     if (enemy.
                         Type == EnemyType.ToadBoss)
                     {
