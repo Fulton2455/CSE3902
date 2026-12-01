@@ -109,8 +109,8 @@ namespace _3902sprint0
                     tileInteraction = new GroundEnemyTileInteraction();
                     health = 20;
                     damage = 0;
-                    movementSpeed = 130f;
-                    acceleration = 500f;
+                    movementSpeed = 155f;
+                    acceleration = 550f;
                     size = 96;
                     spriteSheet = stoneBossTexture ?? toadTexture;
                     break;
@@ -119,8 +119,8 @@ namespace _3902sprint0
                     tileInteraction = new GroundEnemyTileInteraction();
                     health = 4;
                     damage = 2;
-                    movementSpeed = 110f;
-                    acceleration = 600f;
+                    movementSpeed = 135f;
+                    acceleration = 650f;
                     size = 48;
                     spriteSheet = statueTexture ?? zombieTexture;
                     break;

@@ -9,7 +9,7 @@ namespace _3902sprint0
     /// Draws the dungeon minimap in the top-right corner of the screen.
     /// Without the map item only rooms the player has visited are shown.
     /// With the map item every reachable room is shown.
-    /// With the compass the room holding the diamond key gets a red dot.
+    /// With the compass the floor's objective room gets a red dot.
     /// The player's current room blinks green.
     /// </summary>
     public class MapHUD
@@ -31,7 +31,7 @@ namespace _3902sprint0
         private readonly DungeonLayout layout;
         private readonly RoomVisitTracker tracker;
         private readonly Texture2D pixel;
-        private readonly string treasureRoomId;     // null if the dungeon has no diamond key
+        private readonly string targetRoomId;
         private readonly Rectangle panel;
         private readonly Point origin;
 
@@ -43,7 +43,7 @@ namespace _3902sprint0
             this.layout = layout;
             this.tracker = tracker;
             this.pixel = whitePixel;
-            this.treasureRoomId = treasureRoomId;
+            this.targetRoomId = treasureRoomId;
 
             int gridWidth = layout.Width * Pitch - Gap;
             int gridHeight = layout.Height * Pitch - Gap;
@@ -73,7 +73,7 @@ namespace _3902sprint0
                     if (link.Value != null) DrawDoor(spriteBatch, r, link.Key);
             }
 
-            if (hasCompass && treasureRoomId != null && layout.TryGetCell(treasureRoomId, out Point t))
+            if (hasCompass && targetRoomId != null && layout.TryGetCell(targetRoomId, out Point t))
                 DrawMarker(spriteBatch, CellRect(t), TreasureColor, 10);
 
             // Blink the player's room so it stands out.

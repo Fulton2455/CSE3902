@@ -50,7 +50,8 @@ namespace _3902sprint0
         private readonly BombManager bombManager;
         private readonly BombHUD bombHUD;
 
-        private readonly CompassPointer compassPointer;
+        private readonly CompassPointer level1CompassPointer;
+        private readonly CompassPointer level2CompassPointer;
         private readonly Compass compass;
         private readonly CompassHUD compassHUD;
         private RoomSide? compassDir;
@@ -58,7 +59,8 @@ namespace _3902sprint0
 
         // Minimap
         private readonly RoomVisitTracker visitTracker;
-        private readonly MapHUD mapHUD;
+        private readonly MapHUD level1MapHUD;
+        private readonly MapHUD level2MapHUD;
 
         public Player Player { get; }
 
@@ -117,8 +119,11 @@ namespace _3902sprint0
             DungeonMap dungeon = DungeonMap.LoadFromDirectory(
                 Path.Combine(AppContext.BaseDirectory, "Content", "rooms"));
 
-            compassPointer = new CompassPointer(dungeon, StartRoomId);
-            compassDir = compassPointer.DirectionFrom(StartRoomId);
+            // Each floor has its own compass destination. Level 1 points to its
+            // diamond-key room; Level 2 points to the Stone Boss room.
+            level1CompassPointer = new CompassPointer(dungeon, StartRoomId);
+            level2CompassPointer = new CompassPointer(dungeon, "d2_a1", "d2_d2");
+            compassDir = level1CompassPointer.DirectionFrom(StartRoomId);
 
             var roomTextures = new RoomTextures(
                 assets.EnvironmentSpriteSheet,
@@ -134,13 +139,24 @@ namespace _3902sprint0
 
             // Minimap. Must subscribe before roomManager.Begin, which raises the first RoomEntered.
             visitTracker = new RoomVisitTracker(roomManager);
-            mapHUD = new MapHUD(
+            Point mapTopRight = new Point(ScreenScaler.VirtualWidth - 20, 20);
+            level1MapHUD = new MapHUD(
                 dungeon,
                 new DungeonLayout(dungeon, StartRoomId),
                 visitTracker,
                 assets.WhitePixel,
-                new Point(ScreenScaler.VirtualWidth - 20, 20),
+                mapTopRight,
                 dungeon.FindDiamondKeyRoom());
+
+            // The stair transition is not represented as a normal room door link,
+            // so Level 2 needs its own layout rooted at its entrance.
+            level2MapHUD = new MapHUD(
+                dungeon,
+                new DungeonLayout(dungeon, "d2_a1"),
+                visitTracker,
+                assets.WhitePixel,
+                mapTopRight,
+                "d2_d2");
 
             Room startRoom = roomManager.Preload(StartRoomId);
 
@@ -315,7 +331,10 @@ namespace _3902sprint0
             if (Player.HasCompass)
                 compassHUD.Draw(spriteBatch, compassDir);
 
-            mapHUD.Draw(spriteBatch, gameTime, Player.HasMap, Player.HasCompass);
+            MapHUD activeMap = levelProgression.CurrentLevel >= 2
+                ? level2MapHUD
+                : level1MapHUD;
+            activeMap.Draw(spriteBatch, gameTime, Player.HasMap, Player.HasCompass);
 
             debugOverlay.Draw(
                 spriteBatch,
@@ -369,8 +388,10 @@ namespace _3902sprint0
             // Update compass direction
             if (Player.HasCompass)
             {
-                compassDir = compassPointer.DirectionFrom(
-                    instance.Data.Id);
+                CompassPointer activeCompass = levelProgression.CurrentLevel >= 2
+                    ? level2CompassPointer
+                    : level1CompassPointer;
+                compassDir = activeCompass.DirectionFrom(instance.Data.Id);
             }
 
             // Update fireballs and clear old room objects

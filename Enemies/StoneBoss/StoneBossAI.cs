@@ -24,14 +24,16 @@ namespace _3902sprint0
         }
 
         // Jerky movement: lurch toward the player, then freeze.
-        private const float StepTime = 0.6f;
-        private const float HoldTime = 0.65f;
+        private const float MinimumStepTime = 0.4f;
+        private const float MaximumStepTime = 0.85f;
+        private const float MinimumHoldTime = 0.25f;
+        private const float MaximumHoldTime = 0.55f;
         private const float StopDistance = 110f;
 
         // Decision making.
         private const float DecisionInterval = 0.25f;
         private const float MinimumScore = 1f;
-        private const float RecoverTime = 0.35f;
+        private const float RecoverTime = 0.18f;
 
         // Melee (the statue's sword swing).
         private const float MeleeTriggerRange = 140f;
@@ -43,9 +45,9 @@ namespace _3902sprint0
         private const float MeleeScore = 80f;
 
         // Awakening statues.
-        private const float AwakenCastTime = 1.0f;
-        private const float AwakenCooldownTime = 6f;
-        private const float AwakenFallbackTime = 30f;
+        private const float AwakenCastTime = 0.75f;
+        private const float AwakenCooldownTime = 3.5f;
+        private const float AwakenFallbackTime = 18f;
         private const float AwakenScore = 90f;
         private static readonly float[] AwakenHealthThresholds = { 0.8f, 0.6f, 0.4f, 0.2f };
 
@@ -61,9 +63,11 @@ namespace _3902sprint0
         private float awakenCooldown;
         private float timeSinceLastAwaken;
         private int statuesAwakened;
+        private float arenaAttackTimer = 9f;
+        private static readonly Random random = new Random();
 
         private bool isStepping;
-        private float stepTimer = HoldTime;
+        private float stepTimer = 0.4f;
 
         private BossAbility pendingAbility;
         private bool pendingAwaken;
@@ -103,6 +107,12 @@ namespace _3902sprint0
             meleeCooldown -= elapsed;
             awakenCooldown -= elapsed;
             timeSinceLastAwaken += elapsed;
+            arenaAttackTimer -= elapsed;
+            if (state == BossState.Stalk && arenaAttackTimer <= 0f)
+            {
+                TriggerArenaAttack(player);
+                arenaAttackTimer = 12f + (float)random.NextDouble() * 4f;
+            }
 
             switch (state)
             {
@@ -128,7 +138,7 @@ namespace _3902sprint0
 
         private void UpdateStalk(Enemy enemy, Player player, GameTime gameTime, float terrainAcceleration)
         {
-            
+
             if (player.IsInvisivble)
             {
                 wanderAI.Update(enemy, player, gameTime, terrainAcceleration);
@@ -148,7 +158,7 @@ namespace _3902sprint0
                 if (stepTimer <= 0f)
                 {
                     isStepping = false;
-                    stepTimer = HoldTime;
+                    stepTimer = RandomHoldTime();
                     enemy.StopMovement();
                     enemy.FaceTowards(context.PlayerCenter);
                 }
@@ -160,7 +170,7 @@ namespace _3902sprint0
                 if (stepTimer <= 0f && context.Distance > StopDistance)
                 {
                     isStepping = true;
-                    stepTimer = StepTime;
+                    stepTimer = RandomStepTime();
                 }
             }
         }
@@ -171,13 +181,14 @@ namespace _3902sprint0
         private bool ChooseAction(Enemy enemy)
         {
             decisionTimer = DecisionInterval;
+            ActivateSecondaryToggle();
 
             BossAbility bestAbility = null;
             float bestScore = MinimumScore;
 
             foreach (BossAbility ability in abilities)
             {
-                if (!ability.CanUse(context))
+                if (ability is ToggleAbility || !ability.CanUse(context))
                     continue;
 
                 float score = ability.Score(context);
@@ -295,7 +306,7 @@ namespace _3902sprint0
             }
             else if (pendingAbility != null)
             {
-                
+
                 if (pendingAbility.CanUse(context))
                     pendingAbility.Use(context);
 
@@ -325,7 +336,7 @@ namespace _3902sprint0
             if (stateTimer > 0f)
                 return;
 
-            
+
             if (Vector2.Distance(enemy.Position, context.PlayerCenter) <= MeleeHitRange)
             {
                 int damage = (int)MathF.Round(BaseMeleeDamage + enemy.Buffs.DamageBonus, MidpointRounding.AwayFromZero);
@@ -373,7 +384,45 @@ namespace _3902sprint0
         private void ResetStepping()
         {
             isStepping = false;
-            stepTimer = HoldTime * 0.5f;
+            stepTimer = RandomHoldTime();
+        }
+
+        // Secondary toggle abilities can be switched on without occupying the boss's main action.
+        private void ActivateSecondaryToggle()
+        {
+            ToggleAbility bestToggle = null;
+            float bestScore = 30f;
+            foreach (BossAbility ability in abilities)
+            {
+                if (!(ability is ToggleAbility toggle) || !ability.CanUse(context))
+                    continue;
+                float score = ability.Score(context);
+                if (score > bestScore)
+                {
+                    bestScore = score;
+                    bestToggle = toggle;
+                }
+            }
+            if (bestToggle != null)
+                bestToggle.Use(context);
+        }
+
+        private void TriggerArenaAttack(Player player)
+        {
+            if (enemyManager == null || player == null)
+                return;
+            Vector2 target = player.Bounds.Center.ToVector2();
+            enemyManager.CreateStoneBossArenaAttack(target);
+        }
+
+        private static float RandomStepTime()
+        {
+            return MinimumStepTime + (float)random.NextDouble() * (MaximumStepTime - MinimumStepTime);
+        }
+
+        private static float RandomHoldTime()
+        {
+            return MinimumHoldTime + (float)random.NextDouble() * (MaximumHoldTime - MinimumHoldTime);
         }
 
         // ------------------------------------------------------------------ setup
@@ -391,7 +440,7 @@ namespace _3902sprint0
                 if (ability == null)
                     continue;
 
-                
+
                 bool alreadyOwned = false;
                 foreach (BossAbility existing in result)
                 {

@@ -15,7 +15,7 @@ namespace _3902sprint0
             Awake
         }
 
-        private const float AwakenDuration = 1.2f;
+        private const float AwakenDuration = 0.9f;
 
         private readonly ChaserEnemyAI chaserAI = new ChaserEnemyAI();
 

@@ -11,6 +11,7 @@ namespace _3902sprint0
         private readonly List<Enemy> enemies;
         public IReadOnlyList<Enemy> Enemies => enemies;
         private readonly List<BossShockwave> bossShockwaves = new List<BossShockwave>();
+        private readonly List<StoneBossArenaStrike> stoneBossArenaStrikes = new List<StoneBossArenaStrike>();
         private Texture2D ShockwavePixel;
         private Texture2D toadTexture;
 
@@ -83,6 +84,31 @@ namespace _3902sprint0
             bossShockwaves.Add(
                 new BossShockwave(position, radius, duration, damage, ShockwavePixel));
         }
+        public void CreateStoneBossArenaAttack(Vector2 target)
+        {
+            // A three-point rockfall pattern pressures the player without covering the entire arena.
+            Vector2[] offsets =
+            {
+                Vector2.Zero,
+                new Vector2(-145f, 90f),
+                new Vector2(145f, -90f)
+            };
+            foreach (Vector2 offset in offsets)
+            {
+                Vector2 position = target + offset;
+                position.X = MathHelper.Clamp(position.X, movementBounds.Left + 80f, movementBounds.Right - 80f);
+                position.Y = MathHelper.Clamp(position.Y, movementBounds.Top + 80f, movementBounds.Bottom - 80f);
+                stoneBossArenaStrikes.Add(new StoneBossArenaStrike(position, ShockwavePixel));
+            }
+        }
+
+        private void UpdateStoneBossArenaStrikes(GameTime gameTime)
+        {
+            foreach (StoneBossArenaStrike strike in stoneBossArenaStrikes)
+                strike.Update(gameTime, player);
+            stoneBossArenaStrikes.RemoveAll(strike => strike.IsFinished);
+        }
+
         private void UpdateBossShockwave(GameTime gameTime)
         {
             foreach (BossShockwave shockwave in bossShockwaves)
@@ -390,8 +416,9 @@ out Vector2 spawnPosition)
                 CheckBombHits(enemy);
             }
 
-            // Update boss shockwaves once per frame, not once per enemy.
+            // Update boss arena hazards and shockwaves once per frame, not once per enemy.
             UpdateBossShockwave(gameTime);
+            UpdateStoneBossArenaStrikes(gameTime);
             ShatterStatuesIfBossFell();
         }
 
@@ -444,6 +471,10 @@ out Vector2 spawnPosition)
             foreach (BossShockwave shockwave in bossShockwaves)
             {
                 shockwave.draw(spriteBatch);
+            }
+            foreach (StoneBossArenaStrike strike in stoneBossArenaStrikes)
+            {
+                strike.Draw(spriteBatch);
             }
         }
 
