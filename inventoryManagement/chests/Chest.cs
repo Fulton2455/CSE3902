@@ -74,8 +74,7 @@ namespace _3902sprint0
             if (database.items.Count == 0)
             {
                 chestManager.deleteChest(this);
-                inventory.addCompass();
-                inventory.addCompass();
+               
                 return;
 
             }
@@ -156,7 +155,6 @@ namespace _3902sprint0
             {
                 player.BombCount++;
 
-                inventory.addCompass();
                 return false;
             }
 
