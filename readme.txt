@@ -84,3 +84,9 @@ there is a compass object that appears in the hud that you can aquire from the s
 when you place a bomb near the correct wall (unmarked) it will open a secret door. (at the top of the room whith the diamond key in the middle of the wall place a bomb)
 
 HUDS have been updated to show the number of bombs and new health you have. 
+
+
+#sprint 5
+win+R %APPDATA%\3902sprint0\achievements to find achievment file.
+
+Level 2 has been added with its own boss.

@@ -26,6 +26,7 @@ namespace _3902sprint0
         private itemDatabase database;
         private Player player;
         private Room room;
+        private ItemConfirmationWindow confirmationWindow;
 
         public chestManager(
             Texture2D chestTexture,
@@ -46,6 +47,11 @@ namespace _3902sprint0
         public void SetPlayer(Player player)
         {
             this.player = player;
+        }
+
+        public void SetConfirmationWindow(ItemConfirmationWindow window)
+        {
+            this.confirmationWindow = window;
         }
         public void SetRoom(Room room)
         {
@@ -82,7 +88,8 @@ namespace _3902sprint0
                 inventory,
                 database,
                 player,
-                this);
+                this,
+                confirmationWindow);
 
             newChest.InitializeSprite(chestTexture);
 
@@ -105,9 +112,9 @@ namespace _3902sprint0
 
 
 
-        
 
-       
+
+
 
         public void Update(GameTime gameTime)
         {

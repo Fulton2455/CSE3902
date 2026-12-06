@@ -9,6 +9,8 @@ namespace _3902sprint0
     public class GameScreenManager
     {
         private readonly Point screenSize;
+        private readonly AchievementManager achievements;
+        private readonly AchievementsListRenderer achievementsList;
         private readonly MenuInput input;
         private readonly MenuController controller = new MenuController();
         private readonly MenuRenderer renderer;
@@ -25,8 +27,10 @@ namespace _3902sprint0
             !(GameMenus.TryGet(flow.Current, out MenuDefinition menu) && menu.HasOpaqueBackground);
 
         public GameScreenManager(IGameSession session, ControlBindings controls, SpriteFont font,
-            Texture2D pixel, Point screenSize)
+            Texture2D pixel, Point screenSize, AchievementManager achievements)
         {
+            this.achievements = achievements;
+            achievementsList = new AchievementsListRenderer(pixel, font);
             this.screenSize = screenSize;
             input = new MenuInput(controls);
             renderer = new MenuRenderer(pixel, font);
@@ -58,6 +62,8 @@ namespace _3902sprint0
                 return;
 
             renderer.Draw(spriteBatch, screenSize, menu, controller.HoveredIndex);
+            if (flow.Current == GameScreenState.Achievements)
+                achievementsList.Draw(spriteBatch, screenSize, achievements);
         }
 
         //Call when the player's health reaches zero.

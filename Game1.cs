@@ -15,7 +15,7 @@ namespace _3902sprint0
             OperatingSystem.IsWindows();
 
         private readonly GraphicsDeviceManager deviceManager;
-
+        private AchievementManager achievements;
         private SpriteBatch spriteBatch;
         private RenderTarget2D sceneTarget;
         private bool applyingWindowSize;
@@ -68,9 +68,19 @@ namespace _3902sprint0
                 GraphicsDevice.PresentationParameters.BackBufferHeight);
 
             SoundManager.LoadContent(Content);
+           
 
             assets = new GameAssets();
             assets.Load(Content, GraphicsDevice);
+
+            achievements = new AchievementManager(
+               "player1", //(could use a sign in to make new accounts)
+               assets.WhitePixel,
+               assets.GameFont,
+               ScreenScaler.GetRoomBounds());
+
+            achievements = new AchievementManager("player1", assets.WhitePixel, assets.GameFont, ScreenScaler.GetRoomBounds());
+            Achievements.Initialize(achievements);
 
             screens = new GameScreenManager(
                 this,
@@ -79,7 +89,8 @@ namespace _3902sprint0
                 assets.WhitePixel,
                 new Point(
                     ScreenScaler.VirtualWidth,
-                    ScreenScaler.VirtualHeight));
+                    ScreenScaler.VirtualHeight),
+                achievements);
 
             base.LoadContent();
         }
@@ -126,7 +137,8 @@ namespace _3902sprint0
             world = new GameWorld(
                 GraphicsDevice,
                 Content,
-                assets);
+                assets,
+                achievements);
 
             currentPlayer = world.Player;
         }

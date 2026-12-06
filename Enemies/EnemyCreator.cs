@@ -1,16 +1,34 @@
-﻿using Microsoft.Xna.Framework;
+﻿using System;
+using System.Collections.Generic;
+using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using _3902sprint0.Environment;
-using System;
-using System.Diagnostics.Contracts;
+
 namespace _3902sprint0
 {
-	public static class EnemyCreator
-	{
+    // Builds enemies: looks up their stats, picks their AI and art, and finds somewhere to spawn them.
+    public static class EnemyCreator
+    {
         public const float MinimumSpawnDistance = 300f;
         private const int MaxSpawnAttempts = 500;
-        public static Enemy CreateEnemy(
 
+        private readonly record struct EnemyStats(int Health, int Damage, float MovementSpeed, int Size);
+
+        private static readonly EnemyStats Fallback = new EnemyStats(1, 1, 100f, 64);
+
+        private static readonly Dictionary<EnemyType, EnemyStats> Stats = new Dictionary<EnemyType, EnemyStats>
+        {
+            [EnemyType.Basic]       = new EnemyStats(2, 1, 100f, 64),
+            [EnemyType.Chaser]      = new EnemyStats(1, 2, 150f, 48),
+            [EnemyType.Fleeing]     = new EnemyStats(1, 3, 190f, 80),
+            [EnemyType.Erratic]     = new EnemyStats(3, 3, 125f, 32),
+            [EnemyType.ToadBoss]    = new EnemyStats(12, 3, 100f, 128),
+            [EnemyType.BossMinion]  = new EnemyStats(1, 1, 120f, 48),
+            [EnemyType.StoneBoss]   = new EnemyStats(20, 0, 155f, 96),
+            [EnemyType.StoneStatue] = new EnemyStats(4, 2, 135f, 48)
+        };
+
+        public static Enemy CreateEnemy(
             EnemyType enemyType,
             Texture2D toadTexture,
             Texture2D slimeTexture,
@@ -22,192 +40,119 @@ namespace _3902sprint0
             Player player,
             fireballManager fireballManager,
             EnemyManager enemyManager = null,
-            Vector2? requestedSpawnPosition = null)
-		{
-			IEnemyAI enemyAI;
-			IEnemyTileInteraction tileInteraction;
-			int health;
-			int damage;
-			int size;
-			float movementSpeed;
-			float acceleration;
-			Texture2D spriteSheet;
+            Vector2? requestedSpawnPosition = null,
+            Texture2D stoneBossTexture = null,
+            Texture2D statueTexture = null)
+        {
+            var textures = new EnemyTextures
+            {
+                Toad = toadTexture, Slime = slimeTexture, Zombie = zombieTexture, Mage = mageTexture,
+                Bat = batTexture, StoneBoss = stoneBossTexture, Statue = statueTexture
+            };
 
-			switch (enemyType)
-			{
-				case EnemyType.Basic:
-					enemyAI = new BasicEnemyAI();
-					tileInteraction = new GroundEnemyTileInteraction();
-					health = 2;
-					damage = 1;
-					movementSpeed = 100f;
-					acceleration = 500f;
-					size = 64;
-					spriteSheet = slimeTexture;
+            EnemyStats stats = Stats.TryGetValue(enemyType, out EnemyStats found) ? found : Fallback;
 
-					break;
-				case EnemyType.Chaser:
-					enemyAI = new ChaserEnemyAI();
-                    tileInteraction = new GroundEnemyTileInteraction();
-                    health = 1;
-					damage = 2;
-					movementSpeed = 150f;
-					acceleration = 600f;
-					size = 48;
-                    spriteSheet = zombieTexture;
-					break;
-				case EnemyType.Fleeing:
-					enemyAI = new FleeingEnemyAI(fireballManager);
-                    tileInteraction = new GroundEnemyTileInteraction();
-                    health = 1;
-                    damage = 3;
-                    movementSpeed = 190f;
-					acceleration = 700f;
-                    size = 80;
-					spriteSheet = mageTexture;
-					break;
-				case EnemyType.Erratic:
-					enemyAI= new ErraticEnemyAI();
-                    tileInteraction = new FlyingEnemyTileInteraction();
-                    health = 3;
-                    damage = 3;
-                    movementSpeed = 125f;
-					acceleration = 600f;
-                    size = 32;
-					spriteSheet = batTexture;
-					break;
-                case EnemyType.ToadBoss:
-                    enemyAI = new BossEnemyAI(
-                        enemyManager,
-                        fireballManager);
-                    tileInteraction= new GroundEnemyTileInteraction();
-                    health = 12;
-                    damage = 3;
-                    movementSpeed = 100f;
-                    acceleration = 500f;
-                    size = 128;
-                    spriteSheet = toadTexture;
-                    break;
+            Vector2 spawnPosition = requestedSpawnPosition
+                ?? FindSpawnPosition(movementBounds, room, player, stats.Size);
+
+            var definition = new EnemyDefinition
+            {
+                Type = enemyType,
+                SpriteSheet = textures.For(enemyType),
+                Size = stats.Size,
+                Health = stats.Health,
+                Damage = stats.Damage,
+                MovementSpeed = stats.MovementSpeed
+            };
+
+            return new Enemy(
+                definition,
+                CreateAI(enemyType, enemyManager, fireballManager, player),
+                CreateTileInteraction(enemyType),
+                new EnemyPlacement(spawnPosition, room, movementBounds));
+        }
+
+        private static IEnemyAI CreateAI(EnemyType type, EnemyManager enemyManager,
+            fireballManager fireballs, Player player)
+        {
+            switch (type)
+            {
+                case EnemyType.Chaser:
                 case EnemyType.BossMinion:
-                    enemyAI = new ChaserEnemyAI();
-                    tileInteraction = new GroundEnemyTileInteraction();
-                    health = 1;
-                    damage = 1;
-                    movementSpeed = 120f;
-                    acceleration = 500f;
-                    size = 48;
-                    spriteSheet = slimeTexture;
-
-                    break;
+                    return new ChaserEnemyAI();
+                case EnemyType.Fleeing:
+                    return new FleeingEnemyAI(fireballs);
+                case EnemyType.Erratic:
+                    return new ErraticEnemyAI();
+                case EnemyType.ToadBoss:
+                    return new BossEnemyAI(enemyManager, fireballs);
+                case EnemyType.StoneBoss:
+                    return new StoneBossAI(enemyManager, fireballs, player?.inventory?.items);
+                case EnemyType.StoneStatue:
+                    return new StatueEnemyAI();
                 default:
-					enemyAI = new BasicEnemyAI();
-                    tileInteraction = new GroundEnemyTileInteraction();
-                    health = 1;
-                    damage = 1;
-                    movementSpeed = 100f;
-					acceleration = 500f;
-                    size = 64;
-					spriteSheet = slimeTexture;
-					break;
-			}
-			Vector2 spawnPosition = requestedSpawnPosition ?? GetSpawnBehavior( 
-				movementBounds,
-				room,
-				player,
-				size);
-
-			return new Enemy(
-				enemyType,
-				enemyAI,
-				tileInteraction,
-				spriteSheet,
-				spawnPosition,
-				size,
-				health,
-				damage,
-				movementSpeed,
-				acceleration,
-				movementBounds,
-				room
-			);
-
-
-
-		}
-		private static Vector2 GetSpawnBehavior(
-			
-			Rectangle movementBounds,
-            Room room,
-            Player player,
-            int enemySize)
-		{
-            float minimumX = movementBounds.Left + enemySize / 2f;
-            float maximumX = movementBounds.Right - enemySize / 2f;
-            float minimumY = movementBounds.Top + enemySize / 2f;
-            float maximumY = movementBounds.Bottom - enemySize / 2f;
-            
-            Vector2 playerCenter = player != null
-                ? player.Bounds.Center.ToVector2()
-                : new Vector2(float.MinValue, float.MinValue);
-
-            for (int attempt = 0; attempt < MaxSpawnAttempts; attempt++)
-            {
-                float x = Random.Shared.NextSingle() * (maximumX - minimumX) + minimumX;
-                float y = Random.Shared.NextSingle() * (maximumY - minimumY) + minimumY;
-                Vector2 candidate = new Vector2(x, y);
-
-                Rectangle candidateBounds = new Rectangle(
-                    (int)(candidate.X - enemySize / 2f),
-                    (int)(candidate.Y - enemySize / 2f),
-                    enemySize,
-                    enemySize);
-
-                if (player != null &&
-                    Vector2.Distance(candidate, playerCenter) < MinimumSpawnDistance)
-                {
-                    continue;
-                }
-
-                if (room != null && IsOverlappingAnyTile(room, candidateBounds))
-                {
-                    continue;
-                }
-
-                return candidate;
+                    return new BasicEnemyAI();
             }
+        }
 
-            
+        private static IEnemyTileInteraction CreateTileInteraction(EnemyType type)
+        {
+            if (type == EnemyType.Erratic)
+                return new FlyingEnemyTileInteraction();
+
+            return new GroundEnemyTileInteraction();
+        }
+
+        // ---------- spawn position ----------
+
+        // Prefers a free spot away from the player; settles for any free spot; else the room's center.
+        private static Vector2 FindSpawnPosition(Rectangle movementBounds, Room room, Player player, int size)
+        {
+            Vector2? playerCenter = player?.Bounds.Center.ToVector2();
+
             for (int attempt = 0; attempt < MaxSpawnAttempts; attempt++)
             {
-                float x = Random.Shared.NextSingle() * (maximumX - minimumX) + minimumX;
-                float y = Random.Shared.NextSingle() * (maximumY - minimumY) + minimumY;
-                Vector2 candidate = new Vector2(x, y);
+                Vector2 candidate = RandomPointInside(movementBounds, size);
 
-                Rectangle candidateBounds = new Rectangle(
-                    (int)(candidate.X - enemySize / 2f),
-                    (int)(candidate.Y - enemySize / 2f),
-                    enemySize,
-                    enemySize);
+                bool tooClose = playerCenter.HasValue
+                    && Vector2.Distance(candidate, playerCenter.Value) < MinimumSpawnDistance;
 
-                if (room == null || !IsOverlappingAnyTile(room, candidateBounds))
+                if (!tooClose && IsFree(room, candidate, size))
                     return candidate;
             }
 
-            
-            return new Vector2(
-                movementBounds.Center.X,
-                movementBounds.Center.Y);
-        }
-
-        private static bool IsOverlappingAnyTile(Room room, Rectangle bounds)
-        {
-            foreach (ITile tile in room.Tiles)
+            for (int attempt = 0; attempt < MaxSpawnAttempts; attempt++)
             {
-                if (tile.Bounds.Intersects(bounds))
-                    return true;
+                Vector2 candidate = RandomPointInside(movementBounds, size);
+                if (IsFree(room, candidate, size))
+                    return candidate;
             }
 
-            return false;
+            return movementBounds.Center.ToVector2();
+        }
+
+        private static Vector2 RandomPointInside(Rectangle bounds, int size)
+        {
+            float half = size / 2f;
+            float x = bounds.Left + half + Random.Shared.NextSingle() * (bounds.Width - size);
+            float y = bounds.Top + half + Random.Shared.NextSingle() * (bounds.Height - size);
+            return new Vector2(x, y);
+        }
+
+        private static bool IsFree(Room room, Vector2 center, int size)
+        {
+            if (room == null)
+                return true;
+
+            var area = new Rectangle((int)(center.X - size / 2f), (int)(center.Y - size / 2f), size, size);
+
+            foreach (ITile tile in room.Tiles)
+            {
+                if (tile.Bounds.Intersects(area))
+                    return false;
+            }
+
+            return true;
         }
     }
 }

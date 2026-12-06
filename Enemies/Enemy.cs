@@ -14,7 +14,6 @@ namespace _3902sprint0
 
         private readonly EnemyDefinition definition;
         private readonly IEnemyAI ai;
-        private readonly IEnemyTileInteraction tileInteraction;
         private readonly EnemySprite sprite;
         private readonly EnemyMotion motion;
         private readonly EnemyBuffs buffs = new EnemyBuffs();
@@ -30,23 +29,19 @@ namespace _3902sprint0
         public int Health => health;
         public int MaxHealth => definition.Health;
         public int Damage => definition.Damage;
-        public float MovementSpeed => definition.MovementSpeed;
-        
-        public IEnemyTileInteraction TileInteraction => tileInteraction;
-       
         public Rectangle bounds => new Rectangle(
             (int)(Position.X - definition.Size), (int)(Position.Y - definition.Size),
             definition.Size * 2, definition.Size * 2);
-
-       
-        private bool IsDormant => ai is IAwakenable awakenable && awakenable.IsDormant;
-        
 
         public bool IsDying => sprite.Current == EnemyAnimation.Death;
         public bool IsDead => IsDying && sprite.IsFinished;
         public bool IsAttacking => sprite.Current == EnemyAnimation.Attack;
         public bool CanDamagePlayer => damageCooldown <= 0f && !IsDying && !IsDormant && Damage > 0;
 
+        public EnemyBuffs Buffs => buffs;
+        public bool IsDormant => ai is IAwakenable awakenable && awakenable.IsDormant;
+        public bool IsAwakening => ai is IAwakenable awakenable && awakenable.IsAwakening;
+        public bool IgnoresProjectiles => buffs.IsInvisible;
         private bool IsEnraged => definition.Type == EnemyType.ToadBoss && health <= MaxHealth / 2;
         private bool CanMove => !IsDying && !IsAttacking && !sprite.IsTimed;
 
@@ -55,28 +50,13 @@ namespace _3902sprint0
         {
             this.definition = definition;
             this.ai = ai;
-            this.tileInteraction = tileInteraction;
 
             health = definition.Health;
             sprite = new EnemySprite(definition.SpriteSheet, EnemySheetLayout.For(definition.Type));
             motion = new EnemyMotion(placement, definition.Size, tileInteraction);
         }
 
-        // Temporary: lets EnemyManager keep compiling while it is moved to the constructor above.
-        // Delete once nothing calls it.
-        [Obsolete("Create an EnemyDefinition and EnemyPlacement instead; delete this after EnemyManager is migrated.")]
-        public Enemy(EnemyType enemyType, IEnemyAI enemyAI, IEnemyTileInteraction tileInteraction,
-            Texture2D spriteSheet, Vector2 position, int size, int health, int damage,
-            float movementSpeed, float acceleration, Rectangle movementBounds, Room room)
-            : this(
-                new EnemyDefinition
-                {
-                    Type = enemyType, SpriteSheet = spriteSheet, Size = size, Health = health,
-                    Damage = damage, MovementSpeed = movementSpeed, Acceleration = acceleration
-                },
-                enemyAI, tileInteraction, new EnemyPlacement(position, room, movementBounds))
-        {
-        }
+        
 
         // ---------- per-frame ----------
 
@@ -124,7 +104,8 @@ namespace _3902sprint0
 
             if (direction != Vector2.Zero)
             {
-                motion.Accelerate(direction, terrainAcceleration, MovementSpeed * buffs.SpeedMultiplier, seconds);
+                float maxSpeed = definition.MovementSpeed * buffs.SpeedMultiplier;
+                motion.Accelerate(direction, terrainAcceleration, maxSpeed, seconds);
                 SetDirectionFromVector(direction);
                 sprite.Play(EnemyAnimation.Walk);
             }

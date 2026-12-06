@@ -19,9 +19,17 @@ namespace _3902sprint0
         private Inventory inventory;
         private itemDatabase database;
         private chestManager chestManager;
+        private ItemConfirmationWindow confirmationWindow;
+        private bool awaitingChoice = false;
 
-        public Chest(Vector2 startingLocation, Inventory inventory, itemDatabase database, Player player, chestManager chestManager)
+        // Rupees the player receives for discarding a chest item. Change to rebalance.
+        private const int DiscardRupeeReward = 3;
+
+        // confirmationWindow is optional: if it is null the chest gives items immediately, as before.
+        public Chest(Vector2 startingLocation, Inventory inventory, itemDatabase database, Player player, chestManager chestManager,
+            ItemConfirmationWindow confirmationWindow = null)
         {
+            this.confirmationWindow = confirmationWindow;
             Location = startingLocation;
             ChestSprite1 = new ChestSprite();
             Mouse = new Mousecontroller();
@@ -34,12 +42,17 @@ namespace _3902sprint0
 
         public void Update(GameTime gameTime)
         {
-            
+
 
             ChestSprite1.UpdateSprite(gameTime);
-        
+
+            if (awaitingChoice)
+            {
+                confirmationWindow.Update(gameTime);
+                return;
+            }
+
             generateItem();
-              
         }
         public void InitializeSprite(Texture2D texture)
         {
@@ -53,6 +66,7 @@ namespace _3902sprint0
         }
         public void Draw(SpriteBatch spriteBatch)
         {
+            // The confirmation window is drawn by GameWorld so it appears above everything.
             ChestSprite1.Draw(spriteBatch);
         }
         public void generateItem()
@@ -60,14 +74,15 @@ namespace _3902sprint0
             if (database.items.Count == 0)
             {
                 chestManager.deleteChest(this);
-                inventory.addCompass();
-                inventory.addCompass();
+               
                 return;
-                
+
             }
             Vector2 mousePosition = Mouse.RightClickPressed();
 
-            if (mousePosition != Vector2.Zero && !isOpen)
+            bool windowBusy = confirmationWindow != null && confirmationWindow.IsOpen;
+
+            if (mousePosition != Vector2.Zero && !isOpen && !windowBusy)
             {
                 float distance = Vector2.Distance(player.getPosition(), Location);
                 if (distance <= 300 &&
@@ -76,9 +91,61 @@ namespace _3902sprint0
                     mousePosition.Y >= Location.Y &&
                     mousePosition.Y <= Location.Y + 32)
                 {
-                    GiveItem();
-                    player.CelebratePickup();
+                    if (confirmationWindow != null)
+                        RequestItem();
+                    else
+                    {
+                        GiveItem();
+                        player.CelebratePickup();
+                    }
                 }
+            }
+        }
+
+        // Rolls an item but does not hand it over until the player confirms.
+        private void RequestItem()
+        {
+            Iitem item = database.RandomItem();
+            awaitingChoice = true;
+            confirmationWindow.Open(item, KeepItem, DiscardItem, DiscardRupeeReward);
+        }
+
+        private void KeepItem(Iitem item)
+        {
+            awaitingChoice = false;
+            player.BombCount++;
+            inventory.AddItem(item);
+            database.items.Remove(item);
+
+            ChestMessage.Show(item.Name, Color.Gold,
+                new Vector2(Location.X + 24, Location.Y - 10));
+            OpenChest();
+            player.CelebratePickup();
+            Achievements.ItemCollected();
+        }
+
+        // Discarded items are removed from the pool for good, and the chest opens empty.
+        private void DiscardItem(Iitem item)
+        {
+            awaitingChoice = false;
+            player.BombCount++;
+            database.items.Remove(item);
+            database.refusedItems.Add(item);
+            Achievements.RupeeCollected(3);
+            player.RupeeCount += DiscardRupeeReward;
+
+            ChestMessage.Show("Discarded " + item.Name + " (+" + DiscardRupeeReward + " rupees)", Color.Gray,
+                new Vector2(Location.X + 24, Location.Y - 10));
+            OpenChest();
+        }
+
+        private void OpenChest()
+        {
+            if (!isOpen)
+            {
+                isOpen = true;
+                ChestSprite1.Open();
+                Achievements.ChestOpened();
             }
         }
         //test methods
@@ -88,11 +155,11 @@ namespace _3902sprint0
             {
                 player.BombCount++;
 
-                inventory.addCompass();
-                return false; 
+                return false;
             }
 
             GiveItem();
+            Achievements.ItemCollected();
             return true;
         }
 

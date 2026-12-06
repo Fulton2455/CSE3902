@@ -35,6 +35,7 @@ namespace _3902sprint0
 
         private readonly fireballManager fireballs;
         private readonly chestManager chests;
+        private readonly ItemConfirmationWindow confirmationWindow;
         private readonly EnemyManager enemyManager;
         private readonly RoomManager roomManager;
         private readonly FloorRenderer floorRenderer;
@@ -48,14 +49,18 @@ namespace _3902sprint0
         private readonly BombManager bombManager;
         private readonly BombHUD bombHUD;
 
-        private readonly CompassPointer compassPointer;
+        private readonly CompassPointer level1CompassPointer;
+        private readonly CompassPointer level2CompassPointer;
         private readonly Compass compass;
         private readonly CompassHUD compassHUD;
         private RoomSide? compassDir;
+        private readonly AchievementManager achievements;
+        private bool level2StairsUsed;
 
         // Minimap
         private readonly RoomVisitTracker visitTracker;
-        private readonly MapHUD mapHUD;
+        private readonly MapHUD level1MapHUD;
+        private readonly MapHUD level2MapHUD;
 
         private bool relicCollected;
 
@@ -73,9 +78,11 @@ namespace _3902sprint0
         public GameWorld(
             GraphicsDevice graphicsDevice,
             ContentManager content,
-            GameAssets assets)
+            GameAssets assets,
+            AchievementManager achievements)
         {
             this.graphicsDevice = graphicsDevice;
+            this.achievements = achievements;
 
             debugOverlay = new DebugOverlay(graphicsDevice);
             levelProgression = new LevelProgression();
@@ -118,8 +125,11 @@ namespace _3902sprint0
             DungeonMap dungeon = DungeonMap.LoadFromDirectory(
                 Path.Combine(AppContext.BaseDirectory, "Content", "rooms"));
 
-            compassPointer = new CompassPointer(dungeon, StartRoomId);
-            compassDir = compassPointer.DirectionFrom(StartRoomId);
+            // Each floor has its own compass destination. Level 1 points to its
+            // diamond-key room; Level 2 points to the Stone Boss room.
+            level1CompassPointer = new CompassPointer(dungeon, StartRoomId);
+            level2CompassPointer = new CompassPointer(dungeon, "d2_a1", "d2_d2");
+            compassDir = level1CompassPointer.DirectionFrom(StartRoomId);
 
             var roomTextures = new RoomTextures(
                 assets.EnvironmentSpriteSheet,
@@ -137,13 +147,24 @@ namespace _3902sprint0
 
             // Minimap. Must subscribe before roomManager.Begin, which raises the first RoomEntered.
             visitTracker = new RoomVisitTracker(roomManager);
-            mapHUD = new MapHUD(
+            Point mapTopRight = new Point(ScreenScaler.VirtualWidth - 20, 20);
+            level1MapHUD = new MapHUD(
                 dungeon,
                 new DungeonLayout(dungeon, StartRoomId),
                 visitTracker,
                 assets.WhitePixel,
-                new Point(ScreenScaler.VirtualWidth - 20, 20),
+                mapTopRight,
                 dungeon.FindDiamondKeyRoom());
+
+            // The stair transition is not represented as a normal room door link,
+            // so Level 2 needs its own layout rooted at its entrance.
+            level2MapHUD = new MapHUD(
+                dungeon,
+                new DungeonLayout(dungeon, "d2_a1"),
+                visitTracker,
+                assets.WhitePixel,
+                mapTopRight,
+                "d2_d2");
 
             Room startRoom = roomManager.Preload(StartRoomId);
 
@@ -170,6 +191,12 @@ namespace _3902sprint0
             Player.InitializeSprite(assets.KnightTexture);
 
             chests.SetPlayer(Player);
+
+            // Keep/discard popup shared by all chests. It must be set before any
+            // chest is created, including the one created just below.
+            confirmationWindow = new ItemConfirmationWindow(assets.WhitePixel, assets.GameFont);
+            chests.SetConfirmationWindow(confirmationWindow);
+
             chests.CreateChest(new Vector2(600, 300));
 
             // Bombs
@@ -199,9 +226,10 @@ namespace _3902sprint0
                 assets.EnemyToadTexture,
                 assets.ShockwavePixel,
                 fireballs);
-
+          
             Player.SetEnemyManager(enemyManager);
             enemyManager.SetBombManager(bombManager);
+            enemyManager.SetStoneTextures(assets.EnemyStoneBossTexture, assets.EnemyStatueTexture);
 
             enemyManager.SetMovementBounds(roomBounds);
             chests.SetMovementBounds(roomBounds);
@@ -250,7 +278,8 @@ namespace _3902sprint0
             npcManager.Update(gameTime);
             neutralProjectiles.Update(gameTime);
             shutterController.Update();
-
+            if (Player.HasCompass)
+                Achievements.CompassFound();
             // Bomb behavior
             bombManager.Update(gameTime);
             explosionWallBreaker.Update();
@@ -267,7 +296,7 @@ namespace _3902sprint0
             enemyManager.update(
                 gameTime,
                 Player.GetTerrainAcceleration());
-
+            achievements.Update(gameTime);
             combatResolver.Update();
         }
 
@@ -312,7 +341,10 @@ namespace _3902sprint0
             if (Player.HasCompass)
                 compassHUD.Draw(spriteBatch, compassDir);
 
-            mapHUD.Draw(spriteBatch, gameTime, Player.HasMap, Player.HasCompass);
+            MapHUD activeMap = levelProgression.CurrentLevel >= 2
+                ? level2MapHUD
+                : level1MapHUD;
+            activeMap.Draw(spriteBatch, gameTime, Player.HasMap, Player.HasCompass);
 
             debugOverlay.Draw(
                 spriteBatch,
@@ -321,13 +353,16 @@ namespace _3902sprint0
                 enemyManager,
                 fireballs,
                 chests);
-
+            achievements.Draw(spriteBatch);
             EffectMessage.Draw(
                 spriteBatch,
                 Player.getPosition() - new Vector2(0, 90));
 
             ChestMessage.Draw(spriteBatch);
             rupee.Draw(spriteBatch);
+
+            // Drawn last so enemies, the player and the HUD all appear beneath it.
+            confirmationWindow.Draw(spriteBatch);
         }
 
         private void OnRoomCreated(RoomInstance instance)
@@ -335,14 +370,26 @@ namespace _3902sprint0
             foreach (var tile in instance.Room.Tiles)
             {
                 if (tile is StairsTile stairs)
-                    stairs.Traversed += levelProgression.OnStairsTraversed;
+                    stairs.Traversed += OnStairsTraversed;
             }
+        }
+
+        // The Level 2 staircase is a one-way transition for now. The guard prevents
+        // repeated collision notifications from repeatedly entering the new room.
+        private void OnStairsTraversed(StairsTile stairs)
+        {
+            if (level2StairsUsed)
+                return;
+
+            level2StairsUsed = true;
+            levelProgression.OnStairsTraversed(stairs);
+            roomManager.EnterRoom("d2_a1");
         }
 
         private void OnRoomEntered(RoomInstance instance)
         {
             Player.SetRoom(instance.Room);
-
+            achievements.Unlock("test_unlock");
             // Update chest room
             chests.SetRoom(
                 instance.Room,
@@ -351,15 +398,17 @@ namespace _3902sprint0
             // Update compass direction
             if (Player.HasCompass)
             {
-                compassDir = compassPointer.DirectionFrom(
-                    instance.Data.Id);
+                CompassPointer activeCompass = levelProgression.CurrentLevel >= 2
+                    ? level2CompassPointer
+                    : level1CompassPointer;
+                compassDir = activeCompass.DirectionFrom(instance.Data.Id);
             }
 
             // Update fireballs and clear old room objects
             fireballs.SetRoom(instance.Room);
 
             inventory.ResetItemToggle();
-            fireballs.clearFireballs();
+            fireballs.Clear();
             bombManager.Clear();
         }
 

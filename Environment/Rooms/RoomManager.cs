@@ -8,7 +8,7 @@ using Microsoft.Xna.Framework.Graphics;
 
 namespace _3902sprint0.Environment.Rooms
 {
-    
+
     // Owns the rooms of a dungeon. builds each one the first time it is entered, keeps it 
     public class RoomManager
     {
@@ -37,9 +37,9 @@ namespace _3902sprint0.Environment.Rooms
             this.builder = builder;
         }
 
-      
+
         // Step 1 of startup: builds the first room so objects that need a Room 
-        
+
         public Room Preload(string startRoomId)
         {
             Current = GetOrBuild(startRoomId);
@@ -83,6 +83,14 @@ namespace _3902sprint0.Environment.Rooms
         {
             Current = GetOrBuild(exit.TargetRoomId);
             PlaceAtEntrance(Current, exit.Side.Opposite());
+            RoomEntered?.Invoke(Current);
+        }
+
+        // Used by stairs and other non-door transitions to enter a known room.
+        public void EnterRoom(string roomId)
+        {
+            Current = GetOrBuild(roomId);
+            PlacePlayerAtSpawn(Current);
             RoomEntered?.Invoke(Current);
         }
 

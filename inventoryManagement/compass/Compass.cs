@@ -19,17 +19,24 @@ namespace _3902sprint0
 
         public void Update(Player player)
         {
-            if (IsCollected) return;
+            if (IsCollected)
+            {
+                return;
+            }
             if (Bounds.Intersects(player.Bounds))
             {
                 IsCollected = true;
+                
             }
         }
 
         public void Draw(SpriteBatch spriteBatch)
         {
             if (!IsCollected)
+            {
                 spriteBatch.Draw(texture, Bounds, Color.White);
+            }
+               
         }
     }
 }
