@@ -7,8 +7,9 @@ using System.Threading.Tasks;
 
 namespace _3902sprint0
 {
-    public class Fireball2 : Ientity
+    public class Fireball2 : Ientity, IProjectile
     {
+        public bool IsFinished => finishedDetonation;
         public Texture2D Texture { get; private set; }
         private Vector2 position;
         private double detonationTimer = 0;
@@ -36,7 +37,10 @@ namespace _3902sprint0
         public Rectangle Bounds => GetBoundsAt(position);
 
         
-
+        public void Launch(Vector2 position, Vector2 direction, bool isHostile)
+        {
+            generateEntity(position, direction, isHostile);
+        }  
 private Rectangle GetBoundsAt(Vector2 pos) => new Rectangle((int)(pos.X + 64), (int)(pos.Y + 16), 3, 3);
         public Fireball2(Texture2D texture, FireballSprite fireballSprite, Room room
         )
