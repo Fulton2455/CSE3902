@@ -52,8 +52,8 @@ namespace _3902sprint0
                 player.Location.Y + 40
             );
 
-            fireballManager.createFireball(
-                fireballType,
+            fireballManager.Create(
+                ProjectileType.Fireball,
                 playerCenter,
                 player.AimDirection,
                 false

@@ -49,7 +49,7 @@ namespace _3902sprint0
                 float angle = (float)(rng.NextDouble() * MathHelper.TwoPi);
                 Vector2 direction = new Vector2((float)Math.Cos(angle), (float)Math.Sin(angle));
 
-                fireballManager.createFireball(fireballType, origin, direction, hostile);
+                fireballManager.Create((ProjectileType)fireballType, origin, direction, hostile);
             }
         }
 

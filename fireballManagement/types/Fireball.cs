@@ -8,8 +8,11 @@ using System.Threading.Tasks;
 
 namespace _3902sprint0
 {
-    public class Fireball : Ientity
+    public class Fireball : Ientity, IProjectile
     {
+        public bool IsFinished => finishedDetonation;
+
+    
         public Texture2D Texture { get; private set; }
         private Vector2 position;
         private double detonationTimer = 0;
@@ -40,6 +43,10 @@ namespace _3902sprint0
 
         public bool IsExplosionActive { get; private set; }
 
+        public void Launch(Vector2 position, Vector2 direction, bool isHostile)
+        {
+            generateEntity(position, direction, isHostile);
+        }
         public bool HasExplosionDamaged(Enemy enemy)
         {
             return explosionDamagedEnemies.Contains(enemy);

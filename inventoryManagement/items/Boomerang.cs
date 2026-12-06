@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
@@ -42,7 +42,7 @@ namespace _3902sprint0
             Vector2 playerCeneter = new Vector2(player.Location.X, player.Location.Y + 40);
             
 
-            fireballManager.createFireball(1, playerCeneter, player.AimDirection, false);
+            fireballManager.Create(ProjectileType.Fireball, playerCeneter, player.AimDirection, false);
 
 
         }

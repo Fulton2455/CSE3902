@@ -408,7 +408,7 @@ namespace _3902sprint0
             fireballs.SetRoom(instance.Room);
 
             inventory.ResetItemToggle();
-            fireballs.clearFireballs();
+            fireballs.Clear();
             bombManager.Clear();
         }
 
