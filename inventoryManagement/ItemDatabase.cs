@@ -19,9 +19,9 @@ namespace _3902sprint0
             Texture2D panaceaTexture, Texture2D magicArmorTexture, Texture2D deckOfcardsTexture)
         {
             items.Add(new MagicSword(magicSwordTexture));
-            items.Add(new FireScroll(fireScrollTexture, fireballManager));
+            items.Add(new FireScroll_Blast(fireScrollTexture, fireballManager));
             items.Add(new ShieldOfInvulnerability(shieldOfInvulnerabilityTexture));
-            items.Add(new FireScroll2(fireScrollTexture, fireballManager));
+            items.Add(new FireScroll_Dart(fireScrollTexture, fireballManager));
             items.Add(new magicAttackSword(magicSwordTexture));
             items.Add(new RobeOfInvisibility(robeOfInvisibilityTexture));
             items.Add(new PanaceaBottle(panaceaTexture));

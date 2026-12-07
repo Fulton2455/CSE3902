@@ -1,10 +1,13 @@
-﻿using Microsoft.Xna.Framework;
-using System;
+﻿using System;
+using Microsoft.Xna.Framework;
 
 namespace _3902sprint0
 {
+    // Item use plus mana regeneration (mana is what items spend).
     public class PlayerItems
     {
+        private const float ManaRegenIntervalSeconds = 1f;
+
         private readonly Player p;
 
         public PlayerItems(Player player)
@@ -26,44 +29,37 @@ namespace _3902sprint0
                 return;
             }
 
-            p.manaRegenerationTimer +=
-                (float)gameTime.ElapsedGameTime.TotalSeconds;
+            p.manaRegenerationTimer += (float)gameTime.ElapsedGameTime.TotalSeconds;
+            if (p.manaRegenerationTimer < ManaRegenIntervalSeconds)
+                return;
 
-            if (p.manaRegenerationTimer >= 1f)
-            {
-                p.mana = Math.Min(
-                    p.mana + (int)(
-                        p.manaRegenerationTimer *
-                        Player.ManaRegenerationRate),
-                    Player.MaxMana);
-
-                p.manaRegenerationTimer %= 1f;
-            }
+            int regenerated = (int)(p.manaRegenerationTimer * Player.ManaRegenerationRate);
+            p.mana = Math.Min(p.mana + regenerated, Player.MaxMana);
+            p.manaRegenerationTimer %= ManaRegenIntervalSeconds;
         }
 
         public void UseItem(GameTime gameTime)
         {
-            int itemNumber = p.Keyboard.items();
+            int slot = p.Keyboard.items();
+            if (slot < 0 || slot >= p.inventory.items.Count)
+                return;
 
-            if (itemNumber >= 0 && itemNumber < p.inventory.items.Count)
-            {
-                Iitem item = p.inventory.items[itemNumber];
+            Iitem item = p.inventory.items[slot];
+            if (!item.IsOffCooldown)
+                return;
 
-                if (item.IsOffCooldown)
-                {
-                    item.Use(p, gameTime);
-                    p.PlayUseItemPose();
-                    p.inventoryHUD.FlashSlot(itemNumber);
-                }
-            }
+            item.Use(p, gameTime);
+            p.PlayUseItemPose();
+            p.inventoryHUD.FlashSlot(slot);
         }
 
         public void ForceChestItem()
         {
-            if (p.chestManager.chests.Count == 0)
+            var chests = p.chestManager.chests;
+            if (chests.Count == 0)
                 return;
 
-            p.chestManager.chests[0].ForceGenerateItem();
+            chests[0].ForceGenerateItem();
         }
     }
 }

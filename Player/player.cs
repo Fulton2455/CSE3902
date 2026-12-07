@@ -1,6 +1,5 @@
 ﻿using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
-using System;
 using _3902sprint0.Environment;
 
 namespace _3902sprint0
@@ -12,6 +11,8 @@ namespace _3902sprint0
         public const int MaxMana = 100;
         public const float ManaRegenerationRate = 4f;
 
+        private const int WorldWidth = 1820;
+        private const int WorldHeight = 1280;
         private const int InsetLeft = 32;
         private const int InsetRight = 32;
         private const int InsetTop = 16;
@@ -19,10 +20,8 @@ namespace _3902sprint0
         private const int SwordRange = 70;
         private const int SwordWidth = 80;
         private const float FlickerRate = 12f;
-
         public int RupeeCount { get; set; } = 3;
         public int BombCount { get; set; } = 0;
-
         public int mana = MaxMana;
         internal float manaRegenerationTimer = 0f;
         public Vector2 Location;
@@ -31,7 +30,6 @@ namespace _3902sprint0
         public Vector2 Velocity;
         public float Speed = 200f;
         public float damage = 1f;
-
         public int MaxShieldHealth = 6;
         public int ShieldHealth { get; internal set; } = 0;
         public float Acceleration = 500f;
@@ -46,7 +44,6 @@ namespace _3902sprint0
         internal Room currentRoom;
         public Vector2 AimDirection;
         public Facing Facing { get; private set; } = Facing.Down;
-
         internal bool invulnerable = false;
         internal double invulnerableTimer = 0;
         internal bool invisible = false;
@@ -63,15 +60,14 @@ namespace _3902sprint0
         private readonly PlayerCombat combat;
         private readonly PlayerItems items;
         private readonly SwitchTerrain terrainHandler;
-
         public Rectangle Bounds => GetBoundsAt(Location);
         public bool IsDead => Health <= 0;
-        public bool HasFinishedDying =>
-            PlayerSprite1.IsAnimation(PlayerSprite.AnimationState.Death) && PlayerSprite1.IsAnimationFinished();
+        public bool HasFinishedDying => IsDying && PlayerSprite1.IsAnimationFinished();
         public bool IsAttacking => PlayerSprite1.IsAnimation(PlayerSprite.AnimationState.Attack);
-
-        private bool IsHurt => PlayerSprite1.IsAnimation(PlayerSprite.AnimationState.Hurt);
         public bool IsCelebrating => PlayerSprite1.IsAnimation(PlayerSprite.AnimationState.Pickup);
+
+        private bool IsDying => PlayerSprite1.IsAnimation(PlayerSprite.AnimationState.Death);
+        private bool IsHurt => PlayerSprite1.IsAnimation(PlayerSprite.AnimationState.Hurt);
         private bool IsBusy => IsAttacking || PlayerSprite1.IsAnimation(PlayerSprite.AnimationState.UseItem);
 
         public Player(Vector2 startingLocation, Inventory inventory, InventoryHUD inventoryHUD, fireballManager fireballManager, chestManager chestManager)
@@ -109,36 +105,21 @@ namespace _3902sprint0
             PlayerSprite1.Initialize(texture);
         }
 
-       
         public void Update(GameTime gameTime)
         {
-            UpdateInventoryItems(gameTime);
-            UpdateInvulnerability(gameTime);
-            UpdateInvisibility(gameTime);
-            fireballHitCheck();
-
-            Keyboard.update();
-            Mouse.update(Location);
-            AimDirection = Mouse.AimDirection;
+            UpdateTimersAndHits(gameTime);
+            ReadInput();
 
             if (Keyboard.Bomb())
-                bombManager?.SpawnActiveBomb();
+                SpawnActiveBomb();
 
-            if (PlayerSprite1.IsAnimation(PlayerSprite.AnimationState.Death))
-            {
-                if (!Keyboard.revive())
-                {
-                    Velocity = Vector2.Zero;
-                    PlayerSprite1.UpdateSprite(gameTime);
-                    return;
-                }
-                Revive();
-            }
+            if (UpdateWhileDead(gameTime))
+                return;
 
             useItem(gameTime);
             if (Keyboard.forceItem())
                 ForceChestItem();
-            RegenerateMana(gameTime);
+            items.Update(gameTime);
 
             if (Keyboard.die())
             {
@@ -149,8 +130,36 @@ namespace _3902sprint0
 
             UpdateActions(gameTime, Keyboard.direction);
         }
+        private void UpdateTimersAndHits(GameTime gameTime)
+        {
+            UpdateInventoryItems(gameTime);
+            combat.UpdateInvulnerability(gameTime);
+            combat.UpdateInvisibility(gameTime);
+            combat.FireballHitCheck();
+        }
 
-      
+        private void ReadInput()
+        {
+            Keyboard.update();
+            Mouse.update(Location);
+            AimDirection = Mouse.AimDirection;
+        }
+        private bool UpdateWhileDead(GameTime gameTime)
+        {
+            if (!IsDying)
+                return false;
+
+            if (Keyboard.revive())
+            {
+                Revive();
+                return false;
+            }
+
+            Velocity = Vector2.Zero;
+            PlayerSprite1.UpdateSprite(gameTime);
+            return true;
+        }
+
         private void UpdateActions(GameTime gameTime, Vector2 direction)
         {
             if (IsCelebrating)
@@ -159,17 +168,8 @@ namespace _3902sprint0
             }
             else
             {
-                if (!IsBusy && !IsHurt && Mouse.IsLeftClickPressed())
-                {
-                    Facing = FacingExtensions.FromDirection(AimDirection, Facing);
-                    Attack();
-                }
-                else if (!IsBusy && !IsHurt)
-                {
-                    Facing = FacingExtensions.FromDirection(direction, Facing);
-                }
+                UpdateFacingAndAttack(direction);
 
-                // While hurt, no steering
                 Move(gameTime, IsHurt ? Vector2.Zero : direction);
                 ClampToWorld();
 
@@ -183,6 +183,21 @@ namespace _3902sprint0
             ReturnToLocomotion(direction);
         }
 
+        private void UpdateFacingAndAttack(Vector2 direction)
+        {
+            if (IsBusy || IsHurt)
+                return;
+
+            if (Mouse.IsLeftClickPressed())
+            {
+                Facing = FacingExtensions.FromDirection(AimDirection, Facing);
+                Attack();
+            }
+            else
+            {
+                Facing = FacingExtensions.FromDirection(direction, Facing);
+            }
+        }
 
         private void ReturnToLocomotion(Vector2 direction)
         {
@@ -197,24 +212,14 @@ namespace _3902sprint0
 
         private void ClampToWorld()
         {
-            Location.X = MathHelper.Clamp(Location.X, 0, 1820 - Width);
-            Location.Y = MathHelper.Clamp(Location.Y, 0, 1280 - Height);
+            Location.X = MathHelper.Clamp(Location.X, 0, WorldWidth - Width);
+            Location.Y = MathHelper.Clamp(Location.Y, 0, WorldHeight - Height);
         }
 
         private void UpdateInventoryItems(GameTime gameTime)
         {
             foreach (Iitem item in inventory.items)
                 item.Update(gameTime);
-        }
-
-        private void UpdateInvulnerability(GameTime gameTime)
-        {
-            if (!invulnerable)
-                return;
-
-            invulnerableTimer -= gameTime.ElapsedGameTime.TotalSeconds;
-            if (invulnerableTimer <= 0)
-                invulnerable = false;
         }
 
         private void KillInstantly()
@@ -224,17 +229,12 @@ namespace _3902sprint0
             Die();
         }
 
-   
-
         public void Draw(SpriteBatch spriteBatch)
         {
             bool flickerOff = invulnerable && ((int)(invulnerableTimer * FlickerRate) % 2 == 0);
             PlayerSprite1.Tint = flickerOff ? Color.White * 0.35f : Color.White;
             PlayerSprite1.Draw(spriteBatch);
         }
-
-
-        // Call when the player collects an item worth celebrating
         public void CelebratePickup()
         {
             if (IsDead)
@@ -253,8 +253,6 @@ namespace _3902sprint0
             PlayerSprite1.SetAnimation(PlayerSprite.AnimationState.UseItem);
         }
 
-        // ---------- sword ----------
-
         public Rectangle SwordBounds
         {
             get
@@ -263,14 +261,13 @@ namespace _3902sprint0
                 switch (Facing)
                 {
                     case Facing.Right: return new Rectangle(b.Right, b.Center.Y - SwordWidth / 2, SwordRange, SwordWidth);
-                    case Facing.Left:  return new Rectangle(b.Left - SwordRange, b.Center.Y - SwordWidth / 2, SwordRange, SwordWidth);
-                    case Facing.Down:  return new Rectangle(b.Center.X - SwordWidth / 2, b.Bottom, SwordWidth, SwordRange);
-                    default:           return new Rectangle(b.Center.X - SwordWidth / 2, b.Top - SwordRange, SwordWidth, SwordRange);
+                    case Facing.Left: return new Rectangle(b.Left - SwordRange, b.Center.Y - SwordWidth / 2, SwordRange, SwordWidth);
+                    case Facing.Down: return new Rectangle(b.Center.X - SwordWidth / 2, b.Bottom, SwordWidth, SwordRange);
+                    default: return new Rectangle(b.Center.X - SwordWidth / 2, b.Top - SwordRange, SwordWidth, SwordRange);
                 }
             }
         }
 
-        // ---------- geometry ----------
 
         internal Rectangle GetBoundsAt(Vector2 location)
         {
@@ -298,18 +295,15 @@ namespace _3902sprint0
         internal void Attack() { combat.Attack(); }
         internal void Die() { combat.Die(); }
         internal void Revive() { combat.Revive(); }
-
         internal void RegenerateMana(GameTime gameTime) { items.RegenerateMana(gameTime); }
         internal void useItem(GameTime gameTime) { items.UseItem(gameTime); }
         public void ForceChestItem() { items.ForceChestItem(); }
         internal void SpawnActiveBomb() { bombManager?.SpawnActiveBomb(); }
-
         public float GetTerrainAcceleration() { return movement.GetTerrainAcceleration(); }
         public float getTerrainspeed() { return Speed; }
         internal void Move(GameTime gameTime, Vector2 movementDirection) { movement.Move(gameTime, movementDirection); }
         internal void MoveAxis(Vector2 delta) { movement.MoveAxis(delta); }
         internal void newTerrain(GameTime gameTime) { terrainHandler.UpdateTerrain(gameTime); }
-
         public bool IsQuit() { return Keyboard.isQuit(); }
     }
 }

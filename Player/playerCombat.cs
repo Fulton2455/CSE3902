@@ -1,29 +1,30 @@
 ﻿using System;
 using Microsoft.Xna.Framework;
-using Microsoft.Xna.Framework.Input;
 using _3902sprint0.Environment;
 
 namespace _3902sprint0
 {
     public class PlayerCombat
     {
-        private readonly Player p;
         private const double HurtInvulnerableSeconds = 1.2;
+        private const double PowerUpInvulnerableSeconds = 3.0;
+        private const double InvisibleSeconds = 3.0;
         private const float KnockbackSpeed = 260f;
+
+        private readonly Player p;
 
         public PlayerCombat(Player player)
         {
             p = player;
         }
 
+
         public void Heal(int amount)
         {
-            if (p.PlayerSprite1.IsAnimation(PlayerSprite.AnimationState.Death))
+            if (IsDying())
                 return;
-            if (amount > p.playerMaxHealth)
-                amount = p.playerMaxHealth;
-            p.Health = Math.Min(p.Health + amount, p.playerMaxHealth);
 
+            p.Health = Math.Min(p.Health + amount, p.playerMaxHealth);
         }
 
         public void ActivateShield()
@@ -36,35 +37,36 @@ namespace _3902sprint0
             p.ShieldHealth = 0;
         }
 
-        
         public void TakeDamage(int amount, Vector2? sourcePosition)
         {
-            if (p.PlayerSprite1.IsAnimation(PlayerSprite.AnimationState.Death)) return;
+            if (IsDying() || p.invulnerable || amount <= 0)
+                return;
 
-            if (p.invulnerable || amount <= 0) return;
-
-            if (p.ShieldHealth > 0)
-            {
-                p.ShieldHealth -= amount;
-
-                if (p.ShieldHealth >= 0) return;
-
-                amount = -p.ShieldHealth;
-                p.ShieldHealth = 0;
-            }
+            amount = AbsorbWithShield(amount);
+            if (amount <= 0)
+                return;
 
             p.Health -= amount;
 
             if (p.Health <= 0)
             {
                 p.Health = 0;
-                p.Die();
+                Die();
                 return;
             }
 
             StartHurt(sourcePosition);
         }
 
+        private int AbsorbWithShield(int amount)
+        {
+            if (p.ShieldHealth <= 0)
+                return amount;
+
+            int absorbed = Math.Min(p.ShieldHealth, amount);
+            p.ShieldHealth -= absorbed;
+            return amount - absorbed;
+        }
 
         private void StartHurt(Vector2? sourcePosition)
         {
@@ -73,69 +75,97 @@ namespace _3902sprint0
             p.invulnerable = true;
             p.invulnerableTimer = HurtInvulnerableSeconds;
 
-            if (!sourcePosition.HasValue) return;
+            if (!sourcePosition.HasValue)
+                return;
 
             Vector2 away = p.getPosition() - sourcePosition.Value;
-            if (away != Vector2.Zero) p.Velocity = Vector2.Normalize(away) * KnockbackSpeed;
+            if (away != Vector2.Zero)
+                p.Velocity = Vector2.Normalize(away) * KnockbackSpeed;
         }
+
+
         public void BecomeInvulnerable()
         {
             p.invulnerable = true;
-            p.invulnerableTimer = 3.0;
+            p.invulnerableTimer = PowerUpInvulnerableSeconds;
         }
 
         public void BecomeInvisible()
         {
             p.invisible = true;
-            p.invisibleTimer = 3.0;
+            p.invisibleTimer = InvisibleSeconds;
+        }
+
+        public void UpdateInvulnerability(GameTime gameTime)
+        {
+            if (!p.invulnerable)
+                return;
+
+            p.invulnerableTimer -= gameTime.ElapsedGameTime.TotalSeconds;
+            if (p.invulnerableTimer <= 0)
+                p.invulnerable = false;
         }
 
         public void UpdateInvisibility(GameTime gameTime)
         {
-            if (p.invisible)
-            {
-                p.invisibleTimer -= gameTime.ElapsedGameTime.TotalSeconds;
+            if (!p.invisible)
+                return;
 
-                if (p.invisibleTimer <= 0)
-                {
-                    p.invisible = false;
-                }
-            }
+            p.invisibleTimer -= gameTime.ElapsedGameTime.TotalSeconds;
+            if (p.invisibleTimer <= 0)
+                p.invisible = false;
         }
+
 
         public void FireballHitCheck()
         {
             if (p.currentRoom == null)
                 return;
 
-            if (p.fireballManager.Fireballs == null)
-                return;
+            CheckFireball2Hits();
+            CheckFireballHits();
+        }
+
+        private void CheckFireball2Hits()
+        {
             if (p.fireballManager.Fireballs2 == null)
                 return;
-            foreach (Fireball2 fireball2 in p.fireballManager.Fireballs2)
+
+            foreach (Fireball2 fireball in p.fireballManager.Fireballs2)
             {
-                if (fireball2.IsActive && fireball2.IsHostile && p.Bounds.Intersects(fireball2.Bounds))
-                {
-                    p.TakeDamage(fireball2.Damage);
-                    fireball2.Hit();
-                }
-            }
-            foreach (Fireball fireball in p.fireballManager.Fireballs)
-            {
-                if (fireball.IsActive && fireball.IsHostile && p.Bounds.Intersects(fireball.Bounds))
-                {
-                    p.TakeDamage(fireball.Damage);
-                    fireball.Hit();
-                }
+                if (!IsHostileHit(fireball.IsActive, fireball.IsHostile, fireball.Bounds))
+                    continue;
+
+                TakeDamage(fireball.Damage, null);
+                fireball.Hit();
             }
         }
 
+        private void CheckFireballHits()
+        {
+            if (p.fireballManager.Fireballs == null)
+                return;
+
+            foreach (Fireball fireball in p.fireballManager.Fireballs)
+            {
+                if (!IsHostileHit(fireball.IsActive, fireball.IsHostile, fireball.Bounds))
+                    continue;
+
+                TakeDamage(fireball.Damage, null);
+                fireball.Hit();
+            }
+        }
+
+        private bool IsHostileHit(bool isActive, bool isHostile, Rectangle projectileBounds)
+        {
+            return isActive && isHostile && p.Bounds.Intersects(projectileBounds);
+        }
+
+
         public void Attack()
         {
-
             p.PlayerSprite1.SetAnimation(PlayerSprite.AnimationState.Attack);
             SoundManager.PlaySwordSwing();
-
         }
 
         public void Die()
@@ -143,17 +173,18 @@ namespace _3902sprint0
             SoundManager.PlayPlayerDeath();
             p.PlayerSprite1.SetAnimation(PlayerSprite.AnimationState.Death);
             p.Velocity = Vector2.Zero;
-
         }
 
         public void Revive()
         {
-
             p.PlayerSprite1.SetAnimation(PlayerSprite.AnimationState.Walk);
             p.Health = p.playerMaxHealth;
-            p.RemoveShield();
-
+            RemoveShield();
         }
 
+        private bool IsDying()
+        {
+            return p.PlayerSprite1.IsAnimation(PlayerSprite.AnimationState.Death);
+        }
     }
 }
