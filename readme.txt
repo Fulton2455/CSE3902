@@ -90,9 +90,13 @@ HUDS have been updated to show the number of bombs and new health you have.
 achievments have been added to the game, they can be accessed by the main menu.
 a relic has been added at the endo of the game that is the final goal of the player. picking it up displays a victory screen.
 
-Level 2 has been added with its own boss. 
+Level 2 has been added with its own boss. the compass works on this level to pinpoint the boss room.
 the stone boss mimics your abilitys and can spawn statues.
 
-a boomerng item has been added that bounces around walls and passes through enemies,
+a boomerng item has been added that bounces around walls and passes through enemies.
+
+duplicate sprite items have been given a red tint to make them easier to identify.
+
+major refactoring has been done.
 
 win+R %APPDATA%\3902sprint0\achievements to find achievment file.
