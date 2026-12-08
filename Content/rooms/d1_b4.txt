@@ -2,7 +2,7 @@
 north: d1_b3
 east: d1_c4
 terrain: stone
-enemies: Basic, Basic, Basic, Basic, Basic
+enemies: Basic, Basic, Basic, Basic, Basic, Basic, Basic, Basic, Basic
 ---
 ############DDDD############
 #..........................#

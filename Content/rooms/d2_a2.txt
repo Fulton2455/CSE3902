@@ -2,7 +2,7 @@
 north: d2_a1
 east: d2_b2
 terrain: stone
-enemies: Erratic, Fleeing, Basic
+enemies: Erratic, Fleeing, Basic, Erratic, Fleeing, Basic, Erratic, Fleeing, Basic, Basic, Basic
 ---
 ############DDDD############
 #..........................#

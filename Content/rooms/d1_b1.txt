@@ -2,7 +2,7 @@
 south: d1_b2
 east: d1_c1
 terrain: ice
-enemies: Basic, Basic
+enemies: Basic, Basic, Basic, Basic, Chaser
 ---
 ############################
 #..........................#

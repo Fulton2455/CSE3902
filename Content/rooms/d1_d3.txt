@@ -3,7 +3,7 @@ south: d1_d4
 east: d1_e3
 west: d1_c3
 terrain: swamp
-enemies: Chaser, Chaser, Basic
+enemies: Chaser, Chaser, Basic, Fleeing, Fleeing, Erratic
 ---
 ############################
 #..........................#

@@ -3,7 +3,7 @@ west: d2_a1
 south: d2_b2
 east: d2_c1
 terrain: stone
-enemies: Chaser, Chaser, Erratic
+enemies: Chaser, Chaser, Erratic, Chaser, Chaser, Erratic, Chaser, Chaser, Erratic, Chaser, Chaser, Erratic
 ---
 ############################
 #..........................#

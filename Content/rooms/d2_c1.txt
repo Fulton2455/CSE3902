@@ -2,7 +2,7 @@
 west: d2_b1
 south: d2_c2
 terrain: stone
-enemies: Chaser, Fleeing, Chaser
+enemies: Chaser, Fleeing, Chaser, Chaser, Fleeing, Chaser, Chaser, Fleeing, Chaser, Chaser, Fleeing, Chaser
 ---
 ############################
 #..........................#

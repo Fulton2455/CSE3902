@@ -2,7 +2,7 @@
 north: d1_c1
 south: d1_c3
 terrain: ice
-enemies: Chaser, Chaser, Chaser
+enemies: Chaser, Chaser, Chaser, Chaser
 ---
 ############ZZZZ############
 #..........................#

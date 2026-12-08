@@ -3,7 +3,7 @@ south: d1_b4
 east: d1_c3
 west: d1_a3
 terrain: stone
-enemies: Basic, Basic, Basic
+enemies: Basic, Basic, Basic, Erratic, Chaser
 ---
 ############################
 #..........................#

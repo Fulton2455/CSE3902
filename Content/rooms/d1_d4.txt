@@ -2,7 +2,7 @@
 north: d1_d3
 west: d1_c4
 terrain: swamp
-enemies: Erratic, Erratic, Erratic, Erratic, Erratic
+enemies: Erratic, Erratic, Erratic, Erratic, Erratic, Fleeing, Chaser
 ---
 ############OOOO############
 #..........................#

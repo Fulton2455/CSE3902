@@ -2,7 +2,7 @@
 north: d1_e2
 west: d1_d3
 terrain: swamp
-enemies: Fleeing, Fleeing, Fleeing, Fleeing
+enemies: Fleeing, Fleeing, Fleeing, Fleeing, Fleeing, Fleeing, Fleeing, Fleeing
 ---
 ############DDDD############
 #..........................#

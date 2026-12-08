@@ -80,8 +80,7 @@ namespace _3902sprint0
             if (database.Items.Count == 0)
             {
                 chestManager.DeleteChest(this);
-                inventory.AddCompass();
-                inventory.AddCompass();
+
                 return;
 
             }
@@ -162,7 +161,6 @@ namespace _3902sprint0
             {
                 player.BombCount++;
 
-                inventory.AddCompass();
                 return false;
             }
 

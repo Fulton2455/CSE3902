@@ -2,7 +2,7 @@
 north: d1_c4
 south: d1_c6
 terrain: stone
-enemies: Chaser, Chaser, Chaser
+enemies: Chaser, Chaser, Chaser, Chaser, Chaser, Chaser
 ---
 ############DDDD############
 #..........................#

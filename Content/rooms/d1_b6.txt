@@ -1,7 +1,7 @@
 // d1_b6
 east: d1_c6
 terrain: stone
-enemies: Basic, Basic, Basic
+enemies: Basic, Basic, Basic, Erratic, Erratic, Erratic
 ---
 ############################
 #..........................#

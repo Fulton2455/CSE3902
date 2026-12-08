@@ -1,7 +1,7 @@
 // d1_d6
 west: d1_c6
 terrain: stone
-enemies: Chaser, Chaser, Chaser, Chaser
+enemies: Chaser, Chaser, Chaser, Chaser, Fleeing, Fleeing
 ---
 ############################
 #..........................#
