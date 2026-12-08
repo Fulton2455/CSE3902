@@ -75,7 +75,7 @@ namespace _3902sprint0
         public bool IsPaused => state != BossState.Stalk || !isStepping;
 
         /// <param name="playerItems">The player's inventory at the moment the boss is created.</param>
-        public StoneBossAI(EnemyManager enemyManager, fireballManager fireballManager, IEnumerable<Iitem> playerItems)
+        public StoneBossAI(EnemyManager enemyManager, fireballManager fireballManager, IEnumerable<IItem> playerItems)
         {
             this.enemyManager = enemyManager;
 
@@ -428,18 +428,17 @@ namespace _3902sprint0
         // ------------------------------------------------------------------ setup
 
         /// <summary>Gives the boss one ability for each kind of item the player is carrying.</summary>
-        private static List<BossAbility> BuildAbilities(IEnumerable<Iitem> playerItems)
+        private static List<BossAbility> BuildAbilities(IEnumerable<IItem> playerItems)
         {
             List<BossAbility> result = new List<BossAbility>();
             if (playerItems == null)
                 return result;
 
-            foreach (Iitem item in playerItems)
+            foreach (IItem item in playerItems)
             {
                 BossAbility ability = CreateAbilityFor(item);
                 if (ability == null)
                     continue;
-
 
                 bool alreadyOwned = false;
                 foreach (BossAbility existing in result)
@@ -458,15 +457,15 @@ namespace _3902sprint0
             return result;
         }
 
-        private static BossAbility CreateAbilityFor(Iitem item)
+        private static BossAbility CreateAbilityFor(IItem item)
         {
             if (item is MagicSword)
                 return new SpeedSwordAbility();
-            if (item is magicAttackSword)
+            if (item is MagicAttackSword)
                 return new AttackSwordAbility();
-            if (item is FireScroll)
+            if (item is FireScrollBlast)
                 return new FireScrollAbility();
-            if (item is FireScroll2)
+            if (item is FireScrollDart)
                 return new FastFireScrollAbility();
             if (item is ShieldOfInvulnerability)
                 return new InvulnerabilityAbility();
@@ -474,9 +473,9 @@ namespace _3902sprint0
                 return new InvisibilityAbility();
             if (item is PanaceaBottle)
                 return new PanaceaAbility();
-            if (item is magicArmor)
+            if (item is MagicArmor)
                 return new MagicArmorAbility();
-            if (item is deckOfCards)
+            if (item is DeckOfCards)
                 return new DeckOfCardsAbility();
 
             return null;

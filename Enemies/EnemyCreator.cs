@@ -87,7 +87,7 @@ namespace _3902sprint0
                 case EnemyType.ToadBoss:
                     return new BossEnemyAI(enemyManager, fireballs);
                 case EnemyType.StoneBoss:
-                    return new StoneBossAI(enemyManager, fireballs, player?.inventory?.items);
+                    return new StoneBossAI(enemyManager, fireballs, player?.inventory?.Items);
                 case EnemyType.StoneStatue:
                     return new StatueEnemyAI();
                 default:
