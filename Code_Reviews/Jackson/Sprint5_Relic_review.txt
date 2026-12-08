@@ -1,0 +1,11 @@
+﻿Author: Connor Fulton
+December 8, 2026
+Sprint 5
+RelicPickup.cs
+Author of .cs Files: Connor Fulton
+Number of Minutes Spent on Review: 8
+
+RelicPickup.cs is completely readable and has high cohesion
+
+Coupling is low overall. The only dependency worth noting is the static Achievements call in TryCollect which isnt visible in the constructor. It is minor and fine to leave as is 
+(especially since you did not add it and i did)
