@@ -1,6 +1,6 @@
 Author: Connor Fulton
-October 24, 2026
-Sprint 3
+November 17, 2026
+Sprint 4
 GameScreenHUD.cs, GameScreenState.cs, MenuAction.cs
 Author of .cs Files: Xu Lu
 Number of Minutes Spent on Review: 30
