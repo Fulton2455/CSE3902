@@ -33,6 +33,8 @@ namespace _3902sprint0
         public Texture2D EnemyMageTexture { get; private set; }
         public Texture2D EnemyBatTexture { get; private set; }
         public Texture2D EnemyToadTexture { get; private set; }
+        public Texture2D EnemyStatueTexture { get; private set; }
+        public Texture2D EnemyStoneBossTexture { get; private set; }
         public Texture2D ShockwavePixel { get; private set; }
 
         public SpriteFont GameFont { get; private set; }
@@ -65,6 +67,8 @@ namespace _3902sprint0
             EnemyMageTexture = content.Load<Texture2D>("enemies/enemyMage");
             EnemyBatTexture = content.Load<Texture2D>("enemies/enemyBat");
             EnemyToadTexture = content.Load<Texture2D>("enemies/enemyToad");
+            EnemyStatueTexture = content.Load<Texture2D>("enemies/enemyStatue");
+            EnemyStoneBossTexture = content.Load<Texture2D>("enemies/enemyStoneBoss");
             CompassTexture = content.Load<Texture2D>("compass");
             OldManTexture = content.Load <Texture2D> ("oldMan");
             ShockwavePixel = new Texture2D(graphicsDevice, 1, 1);

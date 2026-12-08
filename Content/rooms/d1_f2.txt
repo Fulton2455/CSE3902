@@ -10,7 +10,7 @@ terrain: swamp
 #...BBBBBBBBBBBBBBBBBBBB...#
 #...BBBBBBBBBBBBBBBBBBBB...#
 #...BB....SS....SS....BB...#
-D...BB....SS..R.SS....BB...#
+D...BB....SS....SS....BB...#
 D...BB..SS........SS..BB...#
 D...BB..SS...X....SS..BB...#
 D...BB................BB...#

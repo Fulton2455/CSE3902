@@ -261,10 +261,7 @@ namespace _3902sprint0
                     Vector2 projectilePosition =
                     enemy.Position + direction * 45f;
                     SoundManager.PlayFireballShoot();
-                    fireballManager.CreateAcidProjectile(
-                    projectilePosition,
-                    direction
-                    );
+                    fireballManager.Create(ProjectileType.Acid, enemy.Position, direction, true);
                 }
 
                 EnterRecover(enemy, phase2 ? 0.3f : 0.6f);

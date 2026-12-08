@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Input;
 using _3902sprint0.Environment;
@@ -38,7 +38,7 @@ namespace _3902sprint0
                             EnemyType.Fleeing,
                             EnemyType.Erratic);
                     p.damage = 1f;
-                    p.fireballManager.clearFireballs();
+                    p.fireballManager.Clear();
 
                 }
             }
@@ -62,7 +62,7 @@ namespace _3902sprint0
                             EnemyType.Erratic,
                             EnemyType.ToadBoss);
                     p.damage = 1f;
-                    p.fireballManager.clearFireballs();
+                    p.fireballManager.Clear();
 
                 }
             }
@@ -86,7 +86,7 @@ namespace _3902sprint0
                             EnemyType.Fleeing,
                             EnemyType.Erratic);
                     p.damage = 1f;
-                    p.fireballManager.clearFireballs();
+                    p.fireballManager.Clear();
 
                 }
             }

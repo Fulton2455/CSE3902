@@ -1,0 +1,72 @@
+Author: Connor Fulton
+December 8, 2026
+Sprint 5
+StoneBossAbilities.cs, StoneBossArenaStrike.cs, StoneBossContext.cs, StatueEnemyAI.cs
+Author of .cs Files: Benjamin Wisecup
+Number of Minutes Spent on Review: 45
+
+Readability Comments:
+- StatueEnemyAI is easy to follow. The StatueState enum, the named AwakenDuration constant, and
+the class summary make the state flow clear, and the class is a good length.
+
+
+- Update and AwakenProgress use default: for the Awake case while the other two states are
+explicit. I would write case StatueState.Awake: so that a state added later is noticed instead
+of silently falling into the chase behavior.
+
+- In StoneBossArenaStrike, the single timer field has two meanings. It is the warning countdown
+first, then the impact countdown, and the impacted bool signals which. I would replace
+impacted/finished with a small enum (Warning, Impact, Finished), like the one in StatueEnemyAI,
+so the two classes read the same way. It would also remove the redundant finished field behind
+IsFinished.
+
+- The Draw method has a roughly 15 line branch for each phase. I would extract DrawWarning and
+DrawImpact helper methods.
+
+- The file mixes Math.Sin/Math.Cos with float casts, while StoneBossAI uses MathF. Using MathF
+here would remove the casts and be consistent.
+
+Code Quality Comments:
+- StatueEnemyAI has high cohesion. It only manages the wake-up sequence and hands the chasing
+off to another AI. Exposing Awaken through IAwakenable is also good, because the boss can wake
+a statue through EnemyManager without knowing the concrete AI class.
+
+- StatueEnemyAI creates new ChaserEnemyAI() itself, so it depends on a concrete class. Changing
+what a statue does after waking would mean editing this class.I would take an IEnemyAI in
+the constructor and let EnemyCreator pass in the ChaserEnemyAI. 
+
+- IsPaused repeats the state != Awake check from IsDormant. Defining it as
+IsDormant || inner.IsPaused would keep that rule in one place.
+
+- StatueEnemyAI, StoneBossAI (BossState + stateTimer) and StoneBossArenaStrike each hand-roll
+their own state and countdown logic. The decrement, clamp and transition code is nearly the
+same in all three. A small shared timer helper would remove that duplication.
+
+- StoneBossArenaStrike has low cohesion. It decides when the hazard hits and for how much, does
+circle-versus-rectangle geometry (CircleIntersects), and contains generic drawing primitives
+(DrawLine, DrawCircle) that have nothing to do with a strike. I would move DrawLine/DrawCircle
+into a shared SpriteBatch helper and CircleIntersects into a collision helper. Anything else
+that needs a line or circle would otherwise have to copy them, and the strike would then only 
+describe what it looks like.
+
+- The strike is tightly coupled to Player. Update takes the concrete Player, null-checks it, and
+calls IsDead, Bounds and TakeDamage directly. I would either pass in a narrow interface
+(something like IDamageable) or have the strike report that it landed and let EnemyManager apply 
+the damage. It currently calls the plain TakeDamage(int), so it gets no knockback or hurt 
+direction, while the Player now supports the TakeDamage(int, Vector2) overload. Letting the caller 
+choose would fix that.
+
+- Each strike takes a Texture2D pixel in its constructor, so every instance holds a graphics
+resource and depends on how EnemyManager obtains it. Passing it in Draw, or having the shared
+drawing helper own the pixel once, would remove that dependency.
+
+- There are several magic numbers in Draw. The durations, Radius and Damage are named
+constants, but the 12 (crosshair half-length), 2f and 3f (line thicknesses), 16f (pulse speed),
+0.75f/0.25f (pulse range), 28/56 (rock size), 2f (growth rate), 0.85f/0.7f (alphas), 32
+(segments) and 4f (ring thickness) are not. Names like CrosshairHalfLength, PulseSpeed and
+RockSize would explain intent and make the look a one-line change.
+
+Additional Comments:
+- The colors (OrangeRed, Gray, DarkOrange and their alpha multipliers) should be named
+constants so the telegraph and impact colors can be restyled in one place.
+

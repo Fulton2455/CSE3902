@@ -1,4 +1,4 @@
-﻿using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework;
 using System;
 
 namespace _3902sprint0
@@ -41,7 +41,7 @@ namespace _3902sprint0
             if (direction != Vector2.Zero)
             {
                 direction.Normalize();
-                fireballManager.createFireball(2, enemyCenter, direction,true);
+                fireballManager.Create(ProjectileType.Fireball2, enemyCenter, direction,true);
             }
         }
 

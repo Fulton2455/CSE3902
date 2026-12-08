@@ -88,3 +88,5 @@ HUDS have been updated to show the number of bombs and new health you have.
 
 #sprint 5
 win+R %APPDATA%\3902sprint0\achievements to find achievment file.
+
+Level 2 has been added with its own boss.

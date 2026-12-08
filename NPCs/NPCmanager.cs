@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
@@ -26,8 +27,6 @@ namespace _3902sprint0.NPCs
                 CreateItem = createItem;
             }
 
-            // Use this constructor when the purchase performs an action directly,
-            // such as increasing the player's bomb count.
             public ShopOffer(string name, int price, Action purchaseAction)
             {
                 Name = name;
@@ -81,10 +80,8 @@ namespace _3902sprint0.NPCs
         private bool previousBuy2;
         private bool previousBuy3;
         private bool previousBuy4;
-        private bool shopOpen;
         private string statusMessage = "";
         private float statusTimer;
-        private const float InteractionDistance = 145f;
 
         public string OldManRoom = "d1_a3";
 
@@ -100,9 +97,24 @@ namespace _3902sprint0.NPCs
             this.font = font;
             this.updateBombHud = updateBombHud;
             this.oldManTexture = oldManTexture;
-            // Items are created only after a successful purchase, so each purchase gets
-            // its own cooldown/state instead of sharing an item instance with the shop.
-            offers = new[]
+
+            // Keep the original first-floor shop and its original, fixed inventory.
+            ShopOffer[] originalOffers =
+            {
+                new ShopOffer("Panacea Bottle (restores health and mana)", 1,
+                    () => new PanaceaBottle(panaceaTexture)),
+                new ShopOffer("Bomb", 1,
+                    (Action)(() => player.BombCount++)),
+                new ShopOffer("Compass", 3,
+                    (Action)(() => inventory.haveCompass = true)),
+                new ShopOffer("Map (reveals the whole dungeon on the minimap)", 2,
+                    (Action)(() => inventory.addMap()))
+            };
+            originalShop = new ShopState("d1_c6", new Vector2(900, 480), originalOffers);
+
+            // The second shop is just before the boss. Its four offers are randomly
+            // selected, without duplicates, from this five-item pool at game start.
+            var randomPool = new List<ShopOffer>
             {
                 new ShopOffer("Panacea Bottle (restores health and mana)", PanaceaPrice,
                     () => new PanaceaBottle(panaceaTexture)),
@@ -113,6 +125,27 @@ namespace _3902sprint0.NPCs
                 new ShopOffer("Map (reveals the whole dungeon on the minimap)", MapPrice,
                     (Action)(() => inventory.AddMap()))
             };
+            Random random = new Random();
+            for (int i = randomPool.Count - 1; i > 0; i--)
+            {
+                int j = random.Next(i + 1);
+                ShopOffer temp = randomPool[i];
+                randomPool[i] = randomPool[j];
+                randomPool[j] = temp;
+            }
+            ShopOffer[] randomOffers = randomPool.GetRange(0, 4).ToArray();
+            bossShop = new ShopState("d2_c2", new Vector2(900, 480), randomOffers);
+        }
+
+        private ShopState CurrentShop
+        {
+            get
+            {
+                string roomId = rooms.Current.Data.Id;
+                if (roomId == originalShop.RoomId) return originalShop;
+                if (roomId == bossShop.RoomId) return bossShop;
+                return null;
+            }
         }
 
         public void Update(GameTime gameTime)
@@ -126,12 +159,14 @@ namespace _3902sprint0.NPCs
             bool buy3 = keys.IsKeyDown(Keys.D3) || keys.IsKeyDown(Keys.NumPad3);
             bool buy4 = keys.IsKeyDown(Keys.D4) || keys.IsKeyDown(Keys.NumPad4);
 
-            if (nearby && interact && !previousInteract)
-                shopOpen = !shopOpen;
-            if (!nearby || !inShopRoom)
-                shopOpen = false;
+            if (shop != null && nearby && interact && !previousInteract)
+                shop.IsOpen = !shop.IsOpen;
+            if (!nearby && shop != null)
+                shop.IsOpen = false;
+            originalShop.IsOpen = originalShop.IsOpen && shop == originalShop;
+            bossShop.IsOpen = bossShop.IsOpen && shop == bossShop;
 
-            if (shopOpen)
+            if (shop != null && shop.IsOpen)
             {
                 if (buy1 && !previousBuy1) Purchase(PanaceaIndex);
                 if (buy2 && !previousBuy2) Purchase(BombIndex);
@@ -149,7 +184,7 @@ namespace _3902sprint0.NPCs
             previousBuy4 = buy4;
         }
 
-        private void Purchase(int offerIndex)
+        private void Purchase(ShopState shop, int offerIndex)
         {
             ShopOffer offer = offers[offerIndex];
 
@@ -188,6 +223,11 @@ namespace _3902sprint0.NPCs
 
             oldMan.Draw(spriteBatch, oldManTexture);
 
+            shop.Shopkeeper.Draw(spriteBatch, oldManTexture);
+            bool nearby = Vector2.Distance(player.getPosition(), shop.Shopkeeper.Position) <= InteractionDistance;
+            if (nearby && !shop.IsOpen)
+                spriteBatch.DrawString(font, "Press E to browse shop",
+                    shop.Shopkeeper.Position + new Vector2(-95, -55), Color.White);
 
             bool nearby = Vector2.Distance(player.getPosition(), oldMan.Position) <= InteractionDistance;
             if (nearby && !shopOpen)

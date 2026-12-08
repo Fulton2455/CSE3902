@@ -55,15 +55,18 @@ namespace _3902sprint0
         private readonly BombManager bombManager;
         private readonly BombHUD bombHUD;
 
-        private readonly CompassPointer compassPointer;
+        private readonly CompassPointer level1CompassPointer;
+        private readonly CompassPointer level2CompassPointer;
         private readonly Compass compass;
         private readonly CompassHUD compassHUD;
         private RoomSide? compassDirection;
         private readonly AchievementManager achievements;
+        private bool level2StairsUsed;
 
         // Minimap
         private readonly RoomVisitTracker visitTracker;
-        private readonly MapHUD mapHUD;
+        private readonly MapHUD level1MapHUD;
+        private readonly MapHUD level2MapHUD;
 
         private bool relicCollected;
 
@@ -152,13 +155,24 @@ namespace _3902sprint0
 
             // Minimap. Must subscribe before roomManager.Begin, which raises the first RoomEntered.
             visitTracker = new RoomVisitTracker(roomManager);
-            mapHUD = new MapHUD(
+            Point mapTopRight = new Point(ScreenScaler.VirtualWidth - 20, 20);
+            level1MapHUD = new MapHUD(
                 dungeon,
                 new DungeonLayout(dungeon, StartRoomId),
                 visitTracker,
                 assets.WhitePixel,
                 new Point(ScreenScaler.VirtualWidth - MinimapMargin, MinimapMargin),
                 dungeon.FindDiamondKeyRoom());
+
+            // The stair transition is not represented as a normal room door link,
+            // so Level 2 needs its own layout rooted at its entrance.
+            level2MapHUD = new MapHUD(
+                dungeon,
+                new DungeonLayout(dungeon, "d2_a1"),
+                visitTracker,
+                assets.WhitePixel,
+                mapTopRight,
+                "d2_d2");
 
             Room startRoom = roomManager.Preload(StartRoomId);
 
@@ -337,7 +351,10 @@ namespace _3902sprint0
             if (Player.HasCompass)
                 compassHUD.Draw(spriteBatch, compassDirection);
 
-            mapHUD.Draw(spriteBatch, gameTime, Player.HasMap, Player.HasCompass);
+            MapHUD activeMap = levelProgression.CurrentLevel >= 2
+                ? level2MapHUD
+                : level1MapHUD;
+            activeMap.Draw(spriteBatch, gameTime, Player.HasMap, Player.HasCompass);
 
             debugOverlay.Draw(
                 spriteBatch,
@@ -363,8 +380,20 @@ namespace _3902sprint0
             foreach (var tile in instance.Room.Tiles)
             {
                 if (tile is StairsTile stairs)
-                    stairs.Traversed += levelProgression.OnStairsTraversed;
+                    stairs.Traversed += OnStairsTraversed;
             }
+        }
+
+        // The Level 2 staircase is a one-way transition for now. The guard prevents
+        // repeated collision notifications from repeatedly entering the new room.
+        private void OnStairsTraversed(StairsTile stairs)
+        {
+            if (level2StairsUsed)
+                return;
+
+            level2StairsUsed = true;
+            levelProgression.OnStairsTraversed(stairs);
+            roomManager.EnterRoom("d2_a1");
         }
 
         private void OnRoomEntered(RoomInstance instance)
@@ -388,7 +417,7 @@ namespace _3902sprint0
             boomerangs.SetRoom(instance.Room);   // also removes any boomerang in flight
 
             inventory.ResetItemToggle();
-            fireballs.clearFireballs();
+            fireballs.Clear();
             bombManager.Clear();
         }
 

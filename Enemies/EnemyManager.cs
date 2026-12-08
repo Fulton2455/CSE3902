@@ -20,6 +20,8 @@ namespace _3902sprint0
         private readonly Texture2D zombieTexture;
         private readonly Texture2D mageTexture;
         private readonly Texture2D batTexture;
+        private Texture2D stoneBossTexture;
+        private Texture2D statueTexture;
         private BombManager bombManager;
         private BoomerangManager boomerangManager;
 
@@ -273,7 +275,7 @@ out Vector2 spawnPosition)
 
         private void CheckFireballHits(Enemy enemy)
         {
-            if (enemy.IsDying || enemy.IsDead)
+            if (enemy.IsDying || enemy.IsDead || enemy.IgnoresProjectiles)
                 return;
 
             foreach (Fireball fireball in fireballManager.Fireballs)
