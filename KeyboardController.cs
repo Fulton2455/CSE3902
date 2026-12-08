@@ -49,19 +49,6 @@ namespace _3902sprint0
 
         public string terrain()
         {
-            KeyboardState state = Keyboard.GetState();
-            if (state.IsKeyDown(bindings.IceTerrainKey))
-            {
-                return "Ice";
-            }
-            else if (state.IsKeyDown(bindings.SwampTerrainKey))
-            {
-                return "Swamp";
-            }
-            else if (state.IsKeyDown(bindings.StoneTerrainKey))
-            {
-                return "Stone";
-            }
             return "null";
         }
 

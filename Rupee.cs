@@ -35,6 +35,12 @@ namespace _3902sprint0
             }
         }
 
+        public void Reset(Vector2 newLocation)
+        {
+            Location = newLocation;
+            IsCollected = false;
+        }
+
         public void Draw(SpriteBatch spriteBatch)
         {
             if (!IsCollected)

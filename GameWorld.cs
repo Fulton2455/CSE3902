@@ -29,6 +29,8 @@ namespace _3902sprint0
         private readonly DebugOverlay debugOverlay;
         private readonly LevelProgression levelProgression;
 
+        private readonly RupeeManager rupees;
+
         private readonly Inventory inventory;
         private readonly InventoryHUD inventoryHUD;
         private readonly HealthHUD healthHUD;
@@ -93,8 +95,7 @@ namespace _3902sprint0
             debugOverlay = new DebugOverlay(graphicsDevice);
             levelProgression = new LevelProgression();
 
-            rupee = new Rupee(RupeeSpawnPosition, assets.RupeeTexture);
-            rupeeHUD = new RupeeHUD(assets.GameFont, assets.RupeeTexture);
+      
 
             // Compass
             compass = new Compass(assets.CompassTexture);
@@ -200,7 +201,8 @@ namespace _3902sprint0
                 chests);
 
             Player.InitializeSprite(assets.KnightTexture);
-
+            rupees = new RupeeManager(assets.RupeeTexture, roomBounds);
+            rupees.SetPlayer(Player);
             chests.SetPlayer(Player);
 
             // Keep/discard popup shared by all chests. It must be set before any
@@ -209,7 +211,7 @@ namespace _3902sprint0
             chests.SetConfirmationWindow(confirmationWindow);
 
             chests.CreateChest(StartChestPosition);
-
+            rupeeHUD = new RupeeHUD(assets.GameFont, assets.RupeeTexture);
             // Bombs
             bombHUD = new BombHUD(
                 assets.GameFont,
@@ -297,7 +299,7 @@ namespace _3902sprint0
             explosionWallBreaker.Update();
             bombHUD.UpdateCount(Player.BombCount);
 
-            rupee.Update(gameTime, Player);
+            rupees.Update(gameTime);
 
             // Compass only updates in the starting chest room.
             if (IsInChestRoom && Player.HasCompass)
@@ -373,7 +375,7 @@ namespace _3902sprint0
                 Player.getPosition() - EffectMessageOffset);
 
             ChestMessage.Draw(spriteBatch);
-            rupee.Draw(spriteBatch);
+            rupees.Draw(spriteBatch);
 
             // Drawn last so enemies, the player and the HUD all appear beneath it.
             confirmationWindow.Draw(spriteBatch);
@@ -408,7 +410,7 @@ namespace _3902sprint0
             chests.SetRoom(
                 instance.Room,
                 instance.Data.Id);
-
+            rupees.SetRoom(instance.Room, instance.Data.Id);
             // Update compass direction
             if (Player.HasCompass)
             {
