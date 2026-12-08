@@ -56,7 +56,7 @@ namespace _3902sprint0.NPCs
         private string statusMessage = "";
         private float statusTimer;
 
-        public string OldManRoom = "d1_a3";
+        public string OldManRoom = "d1_c6";
 
         public NpcManager(Player player, Inventory inventory, RoomManager rooms,
             Texture2D pixel, SpriteFont font, Texture2D panaceaTexture,
