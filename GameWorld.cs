@@ -136,8 +136,11 @@ namespace _3902sprint0
             DungeonMap dungeon = DungeonMap.LoadFromDirectory(
                 Path.Combine(AppContext.BaseDirectory, "Content", "rooms"));
 
-            compassPointer = new CompassPointer(dungeon, StartRoomId);
-            compassDirection = compassPointer.DirectionFrom(StartRoomId);
+            // Each floor has its own compass destination. Level 1 points to its
+            // diamond-key room; Level 2 points to the Stone Boss room.
+            level1CompassPointer = new CompassPointer(dungeon, StartRoomId);
+            level2CompassPointer = new CompassPointer(dungeon, "d2_a1", "d2_d2");
+            compassDirection = level1CompassPointer.DirectionFrom(StartRoomId);
 
             var roomTextures = new RoomTextures(
                 assets.EnvironmentSpriteSheet,
@@ -155,13 +158,13 @@ namespace _3902sprint0
 
             // Minimap. Must subscribe before roomManager.Begin, which raises the first RoomEntered.
             visitTracker = new RoomVisitTracker(roomManager);
-            Point mapTopRight = new Point(ScreenScaler.VirtualWidth - 20, 20);
+            Point mapTopRight = new Point(ScreenScaler.VirtualWidth - MinimapMargin, MinimapMargin);
             level1MapHUD = new MapHUD(
                 dungeon,
                 new DungeonLayout(dungeon, StartRoomId),
                 visitTracker,
                 assets.WhitePixel,
-                new Point(ScreenScaler.VirtualWidth - MinimapMargin, MinimapMargin),
+                mapTopRight,
                 dungeon.FindDiamondKeyRoom());
 
             // The stair transition is not represented as a normal room door link,
@@ -238,6 +241,7 @@ namespace _3902sprint0
             Player.SetEnemyManager(enemyManager);
             enemyManager.SetBombManager(bombManager);
             enemyManager.SetBoomerangManager(boomerangs);
+            enemyManager.SetStoneTextures(assets.EnemyStoneBossTexture, assets.EnemyStatueTexture);
 
             enemyManager.SetMovementBounds(roomBounds);
             chests.SetMovementBounds(roomBounds);
@@ -408,8 +412,10 @@ namespace _3902sprint0
             // Update compass direction
             if (Player.HasCompass)
             {
-                compassDirection = compassPointer.DirectionFrom(
-                    instance.Data.Id);
+                CompassPointer activeCompass = levelProgression.CurrentLevel >= 2
+                    ? level2CompassPointer
+                    : level1CompassPointer;
+                compassDirection = activeCompass.DirectionFrom(instance.Data.Id);
             }
 
             // Update fireballs and clear old room objects
