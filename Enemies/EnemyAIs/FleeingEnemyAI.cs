@@ -6,7 +6,7 @@ namespace _3902sprint0
     public class FleeingEnemyAI : IEnemyAI
     {
         private static readonly Random random = new Random();
-        private fireballManager fireballManager;
+        private readonly FleeingEnemyRangedAttack rangedAttack;
 
         private readonly BasicEnemyAI basicEnemyAI = new BasicEnemyAI();
         private bool isPaused;
@@ -21,28 +21,17 @@ namespace _3902sprint0
         }
         public FleeingEnemyAI(fireballManager fireballManager)
         {
-            this.fireballManager = fireballManager;
+            rangedAttack = new FleeingEnemyRangedAttack(fireballManager);
 
             isPaused = true;
             stateTimer = GetRandomMoveTime();
         }
 
-        
+
 
         private float GetRandomMoveTime()
         {
             return (float)(1.0 + random.NextDouble() * 2.0);
-        }
-
-        private void shootFireball(fireballManager fireballManager, Player player, Enemy enemy)
-        {
-            Vector2 direction = player.getPosition() - enemy.Position;
-            Vector2 enemyCenter = new Vector2(enemy.Position.X -40, enemy.Position.Y);
-            if (direction != Vector2.Zero)
-            {
-                direction.Normalize();
-                fireballManager.Create(ProjectileType.Fireball2, enemyCenter, direction,true);
-            }
         }
 
         public void Update(Enemy enemy, Player player, GameTime gameTime, float terrainAcceleration)
@@ -64,7 +53,7 @@ namespace _3902sprint0
             if (stateTimer <= 0)
             {
                 ChangeBehavior(enemy, player);
-                
+
             }
             if (!isPaused)
             {
@@ -88,8 +77,10 @@ namespace _3902sprint0
                 enemy.SetDirection(GetRandomDirection());
                 float distance = Vector2.Distance(player.getPosition(), enemy.Position);
                 if (distance <= 950)
+                {
                     enemy.StartAttack();
-                    shootFireball(fireballManager, player, enemy);
+                    rangedAttack.TryAttack(player, enemy);
+                }
 
                 stateTimer = GetRandomMoveTime();
             }
@@ -97,7 +88,7 @@ namespace _3902sprint0
             {
                 isPaused = true;
                 stateTimer = GetRandomPauseTime();
-                
+
             }
 
         }

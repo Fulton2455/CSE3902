@@ -31,7 +31,7 @@
     </EmbeddedResource>
   </ItemGroup>
   <ItemGroup>
-    <None Include="Enemies\FlyingEnemyTileInteraction.cs" />
+    <None Include="Enemies\Movement\FlyingEnemyTileInteraction.cs" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.CodeAnalysis.Workspaces.MSBuild" Version="5.12.0" />
