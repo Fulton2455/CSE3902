@@ -28,6 +28,8 @@ namespace _3902sprint0.Environment.Pickups
         // True only on the frame the relic is picked up.
         public bool TryCollect(Rectangle collectorBounds)
         {
+            if(Collected)
+                Achievements.RelicCollected();
             if (Collected || !Bounds.Intersects(collectorBounds))
                 return false;
 

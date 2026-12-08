@@ -9,6 +9,7 @@
         private const string Bomber = "bomber";
         private const string ToadKiller = "toad_killer";
         private const string ItemCollector = "item_collector";
+        private const string RelicCollector = "relic_collector";
 
         private const string EnemySlayer = "enemy_slayer";
 
@@ -27,10 +28,13 @@
             manager.Register(new AchievementDefinition(EnemySlayer, "Killer", "kill 100 enemies", goal: 100));
 
             manager.Register(new AchievementDefinition(ItemCollector, "Item Collector", "fill your inventory", goal: 8));
+            manager.Register(new AchievementDefinition(RelicCollector, "Relic Collector", "Collect The Relic"));
         }
 
 
         public static void RoomEntered() => manager?.Unlock(TestUnlock);
+
+        public static void RelicCollected() => manager?.Unlock(RelicCollector);
 
         public static void ChestOpened() => manager?.Unlock(FirstChest);
 
