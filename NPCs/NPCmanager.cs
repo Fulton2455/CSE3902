@@ -9,10 +9,10 @@ namespace _3902sprint0.NPCs
     /// <summary>Owns both shopkeepers and their rupee-based shop interfaces.</summary>
     public sealed class NpcManager
     {
-        private const int PanaceaPrice = 1;
-        private const int BombPrice = 1;
-        private const int CompassPrice = 3;
-        private const int MapPrice = 2;
+        private const int PanaceaPrice = 3;
+        private const int BombPrice = 2;
+        private const int CompassPrice = 5;
+        private const int MapPrice = 4;
         private const int FireScrollPrice = 3;
         private const int OfferCount = 4;
         private const float InteractionDistance = 145f;

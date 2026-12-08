@@ -11,7 +11,7 @@ namespace _3902sprint0
         public const int MaxMana = 100;
         public const float ManaRegenerationRate = 4f;
 
-        private const int StartingRupees = 3;
+        private const int StartingRupees = 1;
         private const float DefaultSpeed = 200f;
         private const float DefaultDamage = 1f;
         private const int DefaultShieldHealth = 6;
