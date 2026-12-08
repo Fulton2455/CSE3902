@@ -216,6 +216,19 @@
 /processorParam:Version=3.8.5.1
 /build:GameFont.spritefont
 
+#begin items/boomerang.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyColor=255,0,255,255
+/processorParam:ColorKeyEnabled=True
+/processorParam:GenerateMipmaps=False
+/processorParam:PremultiplyAlpha=True
+/processorParam:ResizeToPowerOfTwo=False
+/processorParam:MakeSquare=False
+/processorParam:TextureFormat=Color
+/processorParam:Version=3.8.5.1
+/build:items/boomerang.png
+
 #begin items/coin3_16x16.png
 /importer:TextureImporter
 /processor:TextureProcessor
@@ -293,6 +306,19 @@
 /processorParam:TextureFormat=Color
 /processorParam:Version=3.8.5.1
 /build:items/panacea.png
+
+#begin items/relic.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyColor=255,0,255,255
+/processorParam:ColorKeyEnabled=False
+/processorParam:GenerateMipmaps=False
+/processorParam:PremultiplyAlpha=True
+/processorParam:ResizeToPowerOfTwo=False
+/processorParam:MakeSquare=False
+/processorParam:TextureFormat=Color
+/processorParam:Version=3.8.5.1
+/build:items/relic.png
 
 #begin items/robeOfInvisibility.png
 /importer:TextureImporter
@@ -468,8 +494,3 @@
 /processorParam:Version=3.8.5.1
 /build:sounds/SwordSwing.wav
 
-#begin items/relic.png
-/importer:TextureImporter
-/processor:TextureProcessor
-/processorParam:ColorKeyEnabled=False
-/build:items/relic.png

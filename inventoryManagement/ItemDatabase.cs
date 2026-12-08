@@ -12,11 +12,11 @@ namespace _3902sprint0
 
         public List<Iitem> items = new List<Iitem>();
 
-        // Items the player chose to discard from a chest.
         public List<Iitem> refusedItems = new List<Iitem>();
 
         public itemDatabase(Texture2D magicSwordTexture, Texture2D fireScrollTexture, fireballManager fireballManager, Texture2D shieldOfInvulnerabilityTexture, Texture2D robeOfInvisibilityTexture,
-            Texture2D panaceaTexture, Texture2D magicArmorTexture, Texture2D deckOfcardsTexture)
+            Texture2D panaceaTexture, Texture2D magicArmorTexture, Texture2D deckOfcardsTexture,
+            Texture2D boomerangTexture, BoomerangManager boomerangManager)
         {
             items.Add(new MagicSword(magicSwordTexture));
             items.Add(new FireScroll_Blast(fireScrollTexture, fireballManager));
@@ -27,6 +27,7 @@ namespace _3902sprint0
             items.Add(new PanaceaBottle(panaceaTexture));
             items.Add(new magicArmor(magicArmorTexture));
             items.Add(new deckOfCards(deckOfcardsTexture, fireballManager));
+            items.Add(new BoomerangItem(boomerangTexture, boomerangManager));
         }
         public Iitem RandomItem()
         {

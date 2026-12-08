@@ -34,6 +34,7 @@ namespace _3902sprint0
         private readonly RupeeHUD rupeeHUD;
 
         private readonly fireballManager fireballs;
+        private readonly BoomerangManager boomerangs;
         private readonly chestManager chests;
         private readonly ItemConfirmationWindow confirmationWindow;
         private readonly EnemyManager enemyManager;
@@ -65,7 +66,7 @@ namespace _3902sprint0
 
         public bool IsDeathAnimationFinished => Player.HasFinishedDying;
 
-       
+
 
         public Color BackgroundColor => Player.Terrain.terrainColor;
 
@@ -106,6 +107,9 @@ namespace _3902sprint0
                 assets.FireballTexture,
                 assets.DetonateTexture);
 
+            Texture2D boomerangTexture = content.Load<Texture2D>("items/boomerang");
+            boomerangs = new BoomerangManager(boomerangTexture);
+
             var database = new itemDatabase(
                 assets.MagicSwordTexture,
                 assets.FireScrollTexture,
@@ -114,7 +118,9 @@ namespace _3902sprint0
                 assets.RobeOfInvisibilityTexture,
                 assets.PanaceaTexture,
                 assets.MagicArmorTexture,
-                assets.DeckOfCardsTexture);
+                assets.DeckOfCardsTexture,
+                boomerangTexture,
+                boomerangs);
 
             Rectangle roomBounds = ScreenScaler.GetRoomBounds();
 
@@ -209,9 +215,10 @@ namespace _3902sprint0
                 assets.EnemyToadTexture,
                 assets.ShockwavePixel,
                 fireballs);
-          
+
             Player.SetEnemyManager(enemyManager);
             enemyManager.SetBombManager(bombManager);
+            enemyManager.SetBoomerangManager(boomerangs);
 
             enemyManager.SetMovementBounds(roomBounds);
             chests.SetMovementBounds(roomBounds);
@@ -274,6 +281,7 @@ namespace _3902sprint0
                 compass.Update(Player);
 
             fireballs.Update(gameTime);
+            boomerangs.Update(gameTime, BoomerangItem.GetPlayerCenter(Player));
 
             enemyManager.update(
                 gameTime,
@@ -296,6 +304,7 @@ namespace _3902sprint0
             npcManager.Draw(spriteBatch);
             neutralProjectiles.Draw(spriteBatch);
             fireballs.Draw(spriteBatch);
+            boomerangs.Draw(spriteBatch);
             chests.Draw(spriteBatch);
             enemyManager.draw(spriteBatch);
             bombManager.Draw(spriteBatch);
@@ -371,6 +380,7 @@ namespace _3902sprint0
 
             // Update fireballs and clear old room objects
             fireballs.SetRoom(instance.Room);
+            boomerangs.SetRoom(instance.Room);   // also removes any boomerang in flight
 
             inventory.ResetItemToggle();
             fireballs.clearFireballs();
