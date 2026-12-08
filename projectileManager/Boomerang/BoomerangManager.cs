@@ -12,7 +12,7 @@ namespace _3902sprint0
 
         public BoomerangMovement Movement { get; }
         public BoomerangSprite Sprite { get; }
-        public int Damage { get; set; } = 2;
+        public int Damage { get; set; } = 1;
         public Rectangle Bounds => GetBoundsAt(Movement.Position);
 
         public Boomerang(BoomerangMovement movement, BoomerangSprite sprite)

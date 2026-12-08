@@ -5,7 +5,7 @@ namespace _3902sprint0
 {
     internal class BoomerangItem : IItem
     {
-        private const int ManaCost = 12;
+        private const int ManaCost = 20;
 
         private readonly BoomerangManager boomerangManager;
 
