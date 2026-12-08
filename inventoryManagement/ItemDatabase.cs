@@ -7,36 +7,35 @@ using static Microsoft.Xna.Framework.MathHelper;
 
 namespace _3902sprint0
 {
-    public class itemDatabase
+    public class ItemDatabase
     {
+        public List<IItem> Items = new List<IItem>();
 
-        public List<Iitem> items = new List<Iitem>();
+        public List<IItem> RefusedItems = new List<IItem>();
 
-        public List<Iitem> refusedItems = new List<Iitem>();
-
-        public itemDatabase(Texture2D magicSwordTexture, Texture2D fireScrollTexture, fireballManager fireballManager, Texture2D shieldOfInvulnerabilityTexture, Texture2D robeOfInvisibilityTexture,
-            Texture2D panaceaTexture, Texture2D magicArmorTexture, Texture2D deckOfcardsTexture,
+        public ItemDatabase(Texture2D magicSwordTexture, Texture2D fireScrollTexture, fireballManager fireballManager, Texture2D shieldOfInvulnerabilityTexture, Texture2D robeOfInvisibilityTexture,
+            Texture2D panaceaTexture, Texture2D magicArmorTexture, Texture2D deckOfCardsTexture,
             Texture2D boomerangTexture, BoomerangManager boomerangManager)
         {
-            items.Add(new MagicSword(magicSwordTexture));
-            items.Add(new FireScroll_Blast(fireScrollTexture, fireballManager));
-            items.Add(new ShieldOfInvulnerability(shieldOfInvulnerabilityTexture));
-            items.Add(new FireScroll_Dart(fireScrollTexture, fireballManager));
-            items.Add(new magicAttackSword(magicSwordTexture));
-            items.Add(new RobeOfInvisibility(robeOfInvisibilityTexture));
-            items.Add(new PanaceaBottle(panaceaTexture));
-            items.Add(new magicArmor(magicArmorTexture));
-            items.Add(new deckOfCards(deckOfcardsTexture, fireballManager));
-            items.Add(new BoomerangItem(boomerangTexture, boomerangManager));
+            Items.Add(new MagicSword(magicSwordTexture));
+            Items.Add(new FireScrollBlast(fireScrollTexture, fireballManager));
+            Items.Add(new ShieldOfInvulnerability(shieldOfInvulnerabilityTexture));
+            Items.Add(new FireScrollDart(fireScrollTexture, fireballManager));
+            Items.Add(new MagicAttackSword(magicSwordTexture));
+            Items.Add(new RobeOfInvisibility(robeOfInvisibilityTexture));
+            Items.Add(new PanaceaBottle(panaceaTexture));
+            Items.Add(new MagicArmor(magicArmorTexture));
+            Items.Add(new DeckOfCards(deckOfCardsTexture, fireballManager));
+            Items.Add(new BoomerangItem(boomerangTexture, boomerangManager));
         }
-        public Iitem RandomItem()
+
+        public IItem RandomItem()
         {
             Random random = new Random();
 
-            int result = random.Next(0, items.Count);
+            int result = random.Next(0, Items.Count);
 
-            return items[result];
+            return Items[result];
         }
-
     }
 }

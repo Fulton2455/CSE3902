@@ -27,9 +27,9 @@ namespace _3902sprint0
                     p.Terrain.newTerrainAccessed(p);
                     p.Terrain.getTerainEffect(p);
                     p.inventory.ResetItems();
-                    if (p.chestManager.chests.Count > 0)
+                    if (p.chestManager.Chests.Count > 0)
                     {
-                        p.chestManager.deleteChest(p.chestManager.chests[0]);
+                        p.chestManager.DeleteChest(p.chestManager.Chests[0]);
                     }
                     p.enemyManager.RespawnEnemies(
                             EnemyType.Basic,
@@ -50,9 +50,9 @@ namespace _3902sprint0
                     p.Terrain.newTerrainAccessed(p);
                     p.Terrain.getTerainEffect(p);
                     p.inventory.ResetItems();
-                    if (p.chestManager.chests.Count > 0)
+                    if (p.chestManager.Chests.Count > 0)
                     {
-                        p.chestManager.deleteChest(p.chestManager.chests[0]);
+                        p.chestManager.DeleteChest(p.chestManager.Chests[0]);
                     }
                     p.enemyManager.RespawnEnemies(
                             EnemyType.Basic,
@@ -74,9 +74,9 @@ namespace _3902sprint0
                     p.Terrain.newTerrainAccessed(p);
                     p.Terrain.getTerainEffect(p);
                     p.inventory.ResetItems();
-                    if (p.chestManager.chests.Count > 0)
+                    if (p.chestManager.Chests.Count > 0)
                     {
-                        p.chestManager.deleteChest(p.chestManager.chests[0]);
+                        p.chestManager.DeleteChest(p.chestManager.Chests[0]);
                     }
                     p.chestManager.CreateRandomChest();
                     p.enemyManager.RespawnEnemies(

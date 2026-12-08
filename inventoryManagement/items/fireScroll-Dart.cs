@@ -3,19 +3,20 @@ using Microsoft.Xna.Framework.Graphics;
 
 namespace _3902sprint0
 {
-    internal class FireScroll_Dart : FireScrollBase
+    internal class FireScrollDart : FireScrollBase
     {
         private const int ManaCost = 8;
+        private const float Cooldown = 2f;
         private const int FireballType = 2;
 
-        public FireScroll_Dart(
+        public FireScrollDart(
             Texture2D texture,
             fireballManager fireballManager)
             : base(
                 texture,
                 fireballManager,
                 ManaCost,
-                FireballType,2f,
+                FireballType, Cooldown,
                 "Fire Scroll Dart")
         {
         }

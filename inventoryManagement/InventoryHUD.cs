@@ -77,7 +77,7 @@ namespace _3902sprint0
                 flashTimer -= (float)gameTime.ElapsedGameTime.TotalSeconds;
             }
             itemNum = 0;
-            foreach (Iitem item in inventory.items)
+            foreach (IItem item in inventory.Items)
             {
                 bool currentlyOffCooldown = item.IsOffCooldown;
 

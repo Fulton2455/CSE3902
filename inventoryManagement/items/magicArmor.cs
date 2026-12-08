@@ -4,10 +4,10 @@ using Microsoft.Xna.Framework.Graphics;
 
 namespace _3902sprint0
 {
-    internal class magicArmor : Iitem
+    internal class MagicArmor : IItem
     {
-        private float useTime = 15f;
-        private float useSpeed = 15f;
+        private const float CooldownDuration = 15f;
+        private float timeSinceUse = CooldownDuration;
 
         private bool shieldActive = false;
         private Player shieldPlayer;
@@ -16,15 +16,15 @@ namespace _3902sprint0
         public string Name { get; set; }
         public Texture2D Texture { get; }
 
-        public bool IsOffCooldown => !shieldActive && useTime >= useSpeed;
+        public bool IsOffCooldown => !shieldActive && timeSinceUse >= CooldownDuration;
 
-        public magicArmor(Texture2D texture)
+        public MagicArmor(Texture2D texture)
         {
             Name = "Magic Armor";
             Texture = texture;
         }
 
-        public void cooldownReset()
+        public void CooldownReset()
         {
             if (shieldPlayer != null)
             {
@@ -33,7 +33,7 @@ namespace _3902sprint0
 
             shieldActive = false;
             shieldPlayer = null;
-            useTime = useSpeed;
+            timeSinceUse = CooldownDuration;
         }
 
         public void ApplyEffect(Player player)
@@ -41,10 +41,10 @@ namespace _3902sprint0
             player.ActivateShield();
             shieldPlayer = player;
             shieldActive = true;
-            useTime = 0f;
+            timeSinceUse = 0f;
             player.mana -= ManaCost;
         }
-        public void resetToggle()
+        public void ResetToggle()
         {
 
         }
@@ -56,17 +56,17 @@ namespace _3902sprint0
                 {
                     shieldActive = false;
                     shieldPlayer = null;
-                    useTime = 0f;
+                    timeSinceUse = 0f;
                 }
 
                 return;
             }
 
-            useTime += (float)gameTime.ElapsedGameTime.TotalSeconds;
+            timeSinceUse += (float)gameTime.ElapsedGameTime.TotalSeconds;
 
-            if (useTime > useSpeed)
+            if (timeSinceUse > CooldownDuration)
             {
-                useTime = useSpeed;
+                timeSinceUse = CooldownDuration;
             }
         }
 
@@ -77,7 +77,7 @@ namespace _3902sprint0
                 EffectMessage.Show("Out of Mana!", Color.LightGray);
                 return;
             }
-            
+
             if (IsOffCooldown)
             {
                 ApplyEffect(player);

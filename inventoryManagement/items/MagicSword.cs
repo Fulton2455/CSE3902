@@ -4,10 +4,17 @@ using System;
 
 namespace _3902sprint0
 {
-    internal class MagicSword : Iitem
+    internal class MagicSword : IItem
     {
-        private float useTime = 0f;
-        private float useSpeed = 1.5f;
+        private const int ActivationManaThreshold = 1;
+        private const int SpeedBoost = 300;
+        private const int AccelerationBoost = 2500;
+        private const int DefaultAcceleration = 500;
+        private const float SlowBoostedSpeed = 400f;
+        private const float NormalBoostedSpeed = 500f;
+        private const float FastBoostedSpeed = 900f;
+        private float timeSinceUse = 0f;
+        private const float CooldownDuration = 1.5f;
         public bool IsOffCooldown => true;
 
         private Player swordPlayer;
@@ -17,7 +24,7 @@ namespace _3902sprint0
 
         public string Name { get; set; }
 
-        public bool toggleOff = true;
+        public bool ToggleOff = true;
         public Texture2D Texture { get; }
 
         public MagicSword(Texture2D texture)
@@ -26,25 +33,25 @@ namespace _3902sprint0
             Texture = texture;
         }
 
-        public void cooldownReset()
+        public void CooldownReset()
         {
             Deactivate();
         }
-        public void resetToggle()
+        public void ResetToggle()
         {
             Deactivate();
         }
 
         public void Update(GameTime gameTime)
         {
-            useTime += (float)gameTime.ElapsedGameTime.TotalSeconds;
+            timeSinceUse += (float)gameTime.ElapsedGameTime.TotalSeconds;
 
-            if (useTime > useSpeed)
+            if (timeSinceUse > CooldownDuration)
             {
-                useTime = useSpeed;
+                timeSinceUse = CooldownDuration;
             }
 
-            if (!toggleOff && swordPlayer != null)
+            if (!ToggleOff && swordPlayer != null)
             {
                 manaDrainTimer += (float)gameTime.ElapsedGameTime.TotalSeconds;
 
@@ -64,17 +71,17 @@ namespace _3902sprint0
 
         public void ApplyEffect(Player player)
         {
-            if (toggleOff)
+            if (ToggleOff)
             {
-                if (player.mana <= 1)
+                if (player.mana <= ActivationManaThreshold)
                 {
                     EffectMessage.Show("Out of Mana!", Color.LightGray);
                     return;
                 }
 
-                player.Speed += 300;
-                player.Acceleration += 2500;
-                toggleOff = false;
+                player.Speed += SpeedBoost;
+                player.Acceleration += AccelerationBoost;
+                ToggleOff = false;
                 swordPlayer = player;
                 manaDrainTimer = 0f;
                 SoundManager.PlaySwordSwing();
@@ -82,24 +89,24 @@ namespace _3902sprint0
             else
             {
                 Deactivate();
-                
+
 
             }
         }
 
         private void Deactivate()
         {
-            if (!toggleOff && swordPlayer != null)
+            if (!ToggleOff && swordPlayer != null)
             {
-                if (swordPlayer.Speed == 400f ||
-                swordPlayer.Speed == 500f ||
-                swordPlayer.Speed == 900f)
-                    swordPlayer.Speed -= 300;   
-                swordPlayer.Speed =swordPlayer.getTerrainspeed();
-                swordPlayer.Acceleration = 500;
+                if (swordPlayer.Speed == SlowBoostedSpeed ||
+                swordPlayer.Speed == NormalBoostedSpeed ||
+                swordPlayer.Speed == FastBoostedSpeed)
+                    swordPlayer.Speed -= SpeedBoost;
+                swordPlayer.Speed = swordPlayer.getTerrainspeed();
+                swordPlayer.Acceleration = DefaultAcceleration;
             }
 
-            toggleOff = true;
+            ToggleOff = true;
             swordPlayer = null;
             manaDrainTimer = 0f;
         }

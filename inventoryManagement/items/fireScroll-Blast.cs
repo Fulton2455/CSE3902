@@ -1,21 +1,21 @@
-﻿
-using Microsoft.Xna.Framework.Graphics;
+﻿using Microsoft.Xna.Framework.Graphics;
 
 namespace _3902sprint0
 {
-    internal class FireScroll_Blast : FireScrollBase
+    internal class FireScrollBlast : FireScrollBase
     {
         private const int ManaCost = 12;
+        private const float Cooldown = 3f;
         private const int FireballType = 1;
 
-        public FireScroll_Blast(
+        public FireScrollBlast(
             Texture2D texture,
             fireballManager fireballManager)
             : base(
-                texture,
+                RedTint.CreateCopy(texture),
                 fireballManager,
                 ManaCost,
-                FireballType,3f,
+                FireballType, Cooldown,
                 "Fire Scroll Blast")
         {
         }

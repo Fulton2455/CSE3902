@@ -3,7 +3,7 @@ using Microsoft.Xna.Framework.Graphics;
 
 namespace _3902sprint0
 {
-    internal class BoomerangItem : Iitem
+    internal class BoomerangItem : IItem
     {
         private const int ManaCost = 12;
 
@@ -27,7 +27,7 @@ namespace _3902sprint0
 
         public void Use(Player player, GameTime gameTime)
         {
-            if (!IsOffCooldown) return;   
+            if (!IsOffCooldown) return;
 
             if (player.mana < ManaCost)
             {
@@ -45,7 +45,7 @@ namespace _3902sprint0
         }
 
         public void Update(GameTime gameTime) { }
-        public void cooldownReset() { boomerangManager.Clear(); }
-        public void resetToggle() { }
+        public void CooldownReset() { boomerangManager.Clear(); }
+        public void ResetToggle() { }
     }
 }

@@ -19,6 +19,11 @@ namespace _3902sprint0
     public class GameWorld
     {
         private const string StartRoomId = "d1_c6";
+        private const int MinimapMargin = 20;
+        private static readonly Vector2 RupeeSpawnPosition = new Vector2(500, 300);
+        private static readonly Vector2 PlayerSpawnPosition = new Vector2(300, 300);
+        private static readonly Vector2 StartChestPosition = new Vector2(600, 300);
+        private static readonly Vector2 EffectMessageOffset = new Vector2(0, 90);
 
         private readonly GraphicsDevice graphicsDevice;
         private readonly DebugOverlay debugOverlay;
@@ -35,7 +40,7 @@ namespace _3902sprint0
 
         private readonly fireballManager fireballs;
         private readonly BoomerangManager boomerangs;
-        private readonly chestManager chests;
+        private readonly ChestManager chests;
         private readonly ItemConfirmationWindow confirmationWindow;
         private readonly EnemyManager enemyManager;
         private readonly RoomManager roomManager;
@@ -44,7 +49,7 @@ namespace _3902sprint0
         private readonly ShutterController shutterController;
         private readonly ExplosionWallBreaker explosionWallBreaker;
         private readonly CombatResolver combatResolver;
-        private readonly NPCmanager npcManager;
+        private readonly NpcManager npcManager;
         private readonly NeutralProjectileManager neutralProjectiles;
 
         private readonly BombManager bombManager;
@@ -53,7 +58,7 @@ namespace _3902sprint0
         private readonly CompassPointer compassPointer;
         private readonly Compass compass;
         private readonly CompassHUD compassHUD;
-        private RoomSide? compassDir;
+        private RoomSide? compassDirection;
         private readonly AchievementManager achievements;
 
         // Minimap
@@ -85,7 +90,7 @@ namespace _3902sprint0
             debugOverlay = new DebugOverlay(graphicsDevice);
             levelProgression = new LevelProgression();
 
-            rupee = new Rupee(new Vector2(500, 300), assets.RupeeTexture);
+            rupee = new Rupee(RupeeSpawnPosition, assets.RupeeTexture);
             rupeeHUD = new RupeeHUD(assets.GameFont, assets.RupeeTexture);
 
             // Compass
@@ -110,7 +115,7 @@ namespace _3902sprint0
             Texture2D boomerangTexture = content.Load<Texture2D>("items/boomerang");
             boomerangs = new BoomerangManager(boomerangTexture);
 
-            var database = new itemDatabase(
+            var database = new ItemDatabase(
                 assets.MagicSwordTexture,
                 assets.FireScrollTexture,
                 fireballs,
@@ -129,7 +134,7 @@ namespace _3902sprint0
                 Path.Combine(AppContext.BaseDirectory, "Content", "rooms"));
 
             compassPointer = new CompassPointer(dungeon, StartRoomId);
-            compassDir = compassPointer.DirectionFrom(StartRoomId);
+            compassDirection = compassPointer.DirectionFrom(StartRoomId);
 
             var roomTextures = new RoomTextures(
                 assets.EnvironmentSpriteSheet,
@@ -152,7 +157,7 @@ namespace _3902sprint0
                 new DungeonLayout(dungeon, StartRoomId),
                 visitTracker,
                 assets.WhitePixel,
-                new Point(ScreenScaler.VirtualWidth - 20, 20),
+                new Point(ScreenScaler.VirtualWidth - MinimapMargin, MinimapMargin),
                 dungeon.FindDiamondKeyRoom());
 
             Room startRoom = roomManager.Preload(StartRoomId);
@@ -162,7 +167,7 @@ namespace _3902sprint0
                 roomBounds);
 
             // Chests
-            chests = new chestManager(
+            chests = new ChestManager(
                 assets.ChestTexture,
                 inventory,
                 database,
@@ -171,7 +176,7 @@ namespace _3902sprint0
 
             // Player
             Player = new Player(
-                new Vector2(300, 300),
+                PlayerSpawnPosition,
                 inventory,
                 inventoryHUD,
                 fireballs,
@@ -186,7 +191,7 @@ namespace _3902sprint0
             confirmationWindow = new ItemConfirmationWindow(assets.WhitePixel, assets.GameFont);
             chests.SetConfirmationWindow(confirmationWindow);
 
-            chests.CreateChest(new Vector2(600, 300));
+            chests.CreateChest(StartChestPosition);
 
             // Bombs
             bombHUD = new BombHUD(
@@ -240,7 +245,7 @@ namespace _3902sprint0
 
             combatResolver = new CombatResolver(Player, enemyManager);
 
-            npcManager = new NPCmanager(Player, inventory, roomManager, assets.WhitePixel, assets.GameFont,
+            npcManager = new NpcManager(Player, inventory, roomManager, assets.WhitePixel, assets.GameFont,
                 assets.PanaceaTexture, assets.FireScrollTexture, fireballs, assets.OldManTexture);
             neutralProjectiles = new NeutralProjectileManager(Player, roomManager, assets.FireballTexture);
 
@@ -330,7 +335,7 @@ namespace _3902sprint0
                 Player.RupeeCount);
 
             if (Player.HasCompass)
-                compassHUD.Draw(spriteBatch, compassDir);
+                compassHUD.Draw(spriteBatch, compassDirection);
 
             mapHUD.Draw(spriteBatch, gameTime, Player.HasMap, Player.HasCompass);
 
@@ -344,7 +349,7 @@ namespace _3902sprint0
             achievements.Draw(spriteBatch);
             EffectMessage.Draw(
                 spriteBatch,
-                Player.getPosition() - new Vector2(0, 90));
+                Player.getPosition() - EffectMessageOffset);
 
             ChestMessage.Draw(spriteBatch);
             rupee.Draw(spriteBatch);
@@ -374,7 +379,7 @@ namespace _3902sprint0
             // Update compass direction
             if (Player.HasCompass)
             {
-                compassDir = compassPointer.DirectionFrom(
+                compassDirection = compassPointer.DirectionFrom(
                     instance.Data.Id);
             }
 

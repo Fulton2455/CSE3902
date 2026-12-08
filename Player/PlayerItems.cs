@@ -41,10 +41,10 @@ namespace _3902sprint0
         public void UseItem(GameTime gameTime)
         {
             int slot = p.Keyboard.items();
-            if (slot < 0 || slot >= p.inventory.items.Count)
+            if (slot < 0 || slot >= p.inventory.Items.Count)
                 return;
 
-            Iitem item = p.inventory.items[slot];
+            IItem item = p.inventory.Items[slot];
             if (!item.IsOffCooldown)
                 return;
 
@@ -55,7 +55,7 @@ namespace _3902sprint0
 
         public void ForceChestItem()
         {
-            var chests = p.chestManager.chests;
+            var chests = p.chestManager.Chests;
             if (chests.Count == 0)
                 return;
 

@@ -4,154 +4,96 @@ using System;
 
 namespace _3902sprint0
 {
-    internal class deckOfCards : Iitem
+    internal class DeckOfCards : IItem
     {
         public const int ManaCost = 8;
-        private const int EffectCount = 21;
-        private fireballManager fireballManager;
 
-        private float useTime = 1.5f;
-        private float useSpeed = 1.5f;
+        private const float CooldownDuration = 1.5f;
+        private float timeSinceUse = CooldownDuration;
+
+        private const int ManaPenalty = -10;
+        private const int ManaBonus = 12;
+        private const int SmallHeal = 3;
+        private const int MediumHeal = 4;
+        private const int LargeHeal = 5;
+        private const int SmallHurt = 1;
+        private const int LargeHurt = 2;
+        private const float LargeDamageBonus = 1f;
+        private const float SmallDamageBonus = 0.5f;
+        private const float DamagePenalty = -0.5f;
+        private const int SpeedBonus = 100;
+        private const int SpeedPenalty = -100;
+        private const int BlastFireball = 1;
+        private const int DartFireball = 2;
+        private const int DoubleCount = 2;
+        private const int TripleCount = 3;
+        private const int BurstCount = 4;
+        private const int StormCount = 6;
 
         private static readonly Random rng = new Random();
+        private readonly ICardEffect[] effects;
 
         public string Name { get; set; }
         public Texture2D Texture { get; }
-        public bool IsOffCooldown => useTime >= useSpeed;
+        public bool IsOffCooldown => timeSinceUse >= CooldownDuration;
 
-        public deckOfCards(Texture2D texture, fireballManager fireballManager)
+        public DeckOfCards(Texture2D texture, fireballManager fireballManager)
         {
             Name = "Deck of Cards";
             Texture = texture;
-            this.fireballManager = fireballManager;
+
+            // Each entry is equally likely; list an effect twice to double its odds
+            effects = new ICardEffect[]
+            {
+                new InvulnerableEffect(),
+                new ManaEffect(ManaPenalty),
+                new ManaEffect(ManaBonus),
+                new HealEffect(SmallHeal),
+                new HealEffect(MediumHeal),
+                new HealEffect(LargeHeal),
+                new HurtEffect(SmallHurt),
+                new HurtEffect(LargeHurt),
+                new DamageEffect(LargeDamageBonus),
+                new DamageEffect(DamagePenalty),
+                new DamageEffect(SmallDamageBonus),
+                new FireballBurstEffect(fireballManager, BurstCount, DartFireball, "Fireball Burst!"),
+                new CursedFireballEffect(fireballManager),
+                new FireballBurstEffect(fireballManager, TripleCount, BlastFireball, "Triple Fireball"),
+                new FireballBurstEffect(fireballManager, DoubleCount, DartFireball, "Double Fireball"),
+                new FireballBurstEffect(fireballManager, StormCount, DartFireball, "Fireball Storm!"),
+                new SpeedEffect(SpeedBonus),
+                new SpeedEffect(SpeedPenalty),
+                new SpeedEffect(SpeedBonus),
+                new InvulnerableEffect(),
+                new InvisibleEffect()
+            };
         }
 
-        public void cooldownReset()
+        public void CooldownReset()
         {
-            useTime = useSpeed;
+            timeSinceUse = CooldownDuration;
         }
 
         public void Update(GameTime gameTime)
         {
-            useTime += (float)gameTime.ElapsedGameTime.TotalSeconds;
+            timeSinceUse += (float)gameTime.ElapsedGameTime.TotalSeconds;
 
-            if (useTime > useSpeed)
+            if (timeSinceUse > CooldownDuration)
             {
-                useTime = useSpeed;
-            }
-
-        }
-
-        private void ShootRandom(int count, int fireballType, bool hostile, Vector2 origin)
-        {
-            for (int i = 0; i < count; i++)
-            {
-                float angle = (float)(rng.NextDouble() * MathHelper.TwoPi);
-                Vector2 direction = new Vector2((float)Math.Cos(angle), (float)Math.Sin(angle));
-
-                fireballManager.createFireball(fireballType, origin, direction, hostile);
+                timeSinceUse = CooldownDuration;
             }
         }
 
         public void ApplyEffect(Player player)
         {
-            int roll = rng.Next(EffectCount); // 0 to 20
-            Vector2 playerCeneter = new Vector2(player.Location.X, player.Location.Y + 40);
             SoundManager.PlaySwordSwing();
-            switch (roll)
-            {
-                case 0:
-                    player.becomeInvulnerable();
-                    EffectMessage.Show("Invulnerable!", Color.Gold);
-                    break;
-                case 1:
-                    player.mana -= 10;
-                    EffectMessage.Show("-10 Mana", Color.OrangeRed);
-                    break;
-                case 2:
-                    player.mana += 12;
-                    EffectMessage.Show("+12 Mana", Color.CornflowerBlue);
-                    break;
-                case 3:
-                    player.heal(3);
-                    EffectMessage.Show("+3 Health", Color.LimeGreen);
-                    break;
-                case 4:
-                    player.heal(4);
-                    EffectMessage.Show("+4 Health", Color.LimeGreen);
-                    break;
-                case 5:
-                    player.heal(5);
-                    EffectMessage.Show("+5 Health", Color.LimeGreen);
-                    break;
-                case 6:
-                    player.TakeDamage(1);
-                    EffectMessage.Show("-1 Health", Color.Red);
-                    break;
-                case 7:
-                    player.TakeDamage(2);
-                    EffectMessage.Show("-2 Health", Color.Red);
-                    break;
-                case 8:
-                    player.damage += 1; //will need reversing effect
-                    EffectMessage.Show("+1 Damage", Color.Orange);
-                    break;
-                case 9:
-                    player.damage -= .5f; //will need reversing effect
-                    EffectMessage.Show("-0.5 Damage", Color.Red);
-                    break;
-                case 10:
-                    player.damage += .5f; //will need reversing effect
-                    EffectMessage.Show("+0.5 Damage", Color.Orange);
-                    break;
-                case 11:
-                    ShootRandom(4, 2, false, playerCeneter);
-                    EffectMessage.Show("Fireball Burst!", Color.OrangeRed);
-                    break;
-                case 12:
-                    ShootRandom(1, 1, true, player.Location+new Vector2(10, 10));
-                    ShootRandom(1, 1, true, playerCeneter);
+            effects[rng.Next(effects.Length)].Apply(player);
+        }
 
-                    EffectMessage.Show("Cursed Fireballs!", Color.Red);
-                    break;
-                case 13:
-                    ShootRandom(3, 1, false, playerCeneter);
-                    EffectMessage.Show("Triple Fireball", Color.OrangeRed);
-                    break;
-                case 14:
-                    ShootRandom(2, 2, false, playerCeneter);
-                    EffectMessage.Show("Double Fireball", Color.OrangeRed);
-                    break;
-                case 15:
-                    ShootRandom(6, 2, false, playerCeneter);
-                    EffectMessage.Show("Fireball Storm!", Color.OrangeRed);
-                    break;
-                case 16:
-                    player.Speed += 100;
-                    EffectMessage.Show("+100 Speed", Color.Cyan);
-                    break;
-                case 17:
-                    player.Speed -= 100;
-                    EffectMessage.Show("-100 Speed", Color.Red);
-                    break;
-                case 18:
-                    player.Speed += 100;
-                    EffectMessage.Show("+100 Speed", Color.Cyan);
-                    break;
-                case 19:
-                    player.becomeInvulnerable();
-                    EffectMessage.Show("Invulnerable!", Color.Gold);
-                    break;
-                case 20:
-                    player.becomeInvisible();
-                    EffectMessage.Show("Invisible!", Color.LightGray);
-                    break;
-            }
-        }
-        public void resetToggle()
+        public void ResetToggle()
         {
-           
         }
+
         public void Use(Player player, GameTime gameTime)
         {
             if (!IsOffCooldown || player.mana < ManaCost)
@@ -162,7 +104,7 @@ namespace _3902sprint0
 
             player.mana -= ManaCost;
             ApplyEffect(player);
-            useTime = 0f;
+            timeSinceUse = 0f;
         }
     }
 }

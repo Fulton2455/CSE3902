@@ -1,13 +1,14 @@
-﻿
-using Microsoft.Xna.Framework;
+﻿using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 
 namespace _3902sprint0
 {
-    internal abstract class FireScrollBase : Iitem
+    internal abstract class FireScrollBase : IItem
     {
-        protected float useTime = 3f;
-        protected float useSpeed = 3f;
+        private const int CenterOffsetY = 40;
+
+        protected float timeSinceUse;
+        protected float cooldownDuration;
 
         protected int manaCost;
         protected int fireballType;
@@ -17,7 +18,7 @@ namespace _3902sprint0
         public string Name { get; set; }
         public Texture2D Texture { get; }
 
-        public bool IsOffCooldown => useTime >= useSpeed;
+        public bool IsOffCooldown => timeSinceUse >= cooldownDuration;
 
         protected FireScrollBase(
             Texture2D texture,
@@ -31,25 +32,25 @@ namespace _3902sprint0
             this.fireballManager = fireballManager;
             this.manaCost = manaCost;
             this.fireballType = fireballType;
-            useSpeed = cooldown;
-            useTime = cooldown;
+            cooldownDuration = cooldown;
+            timeSinceUse = cooldown;
             Name = name;
         }
 
-        public void cooldownReset()
+        public void CooldownReset()
         {
-            useTime = useSpeed;
+            timeSinceUse = cooldownDuration;
         }
-        public void resetToggle()
-        {
 
+        public void ResetToggle()
+        {
         }
 
         public void ApplyEffect(Player player)
         {
             Vector2 playerCenter = new Vector2(
                 player.Location.X,
-                player.Location.Y + 40
+                player.Location.Y + CenterOffsetY
             );
 
             fireballManager.createFireball(
@@ -62,11 +63,11 @@ namespace _3902sprint0
 
         public void Update(GameTime gameTime)
         {
-            useTime += (float)gameTime.ElapsedGameTime.TotalSeconds;
+            timeSinceUse += (float)gameTime.ElapsedGameTime.TotalSeconds;
 
-            if (useTime > useSpeed)
+            if (timeSinceUse > cooldownDuration)
             {
-                useTime = useSpeed;
+                timeSinceUse = cooldownDuration;
             }
         }
 
@@ -80,7 +81,7 @@ namespace _3902sprint0
 
             ApplyEffect(player);
             player.mana -= manaCost;
-            useTime = 0f;
+            timeSinceUse = 0f;
         }
     }
 }

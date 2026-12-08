@@ -9,30 +9,32 @@ using Microsoft.Xna.Framework.Graphics;
 
 namespace _3902sprint0
 {
-    public class chestManager
+    public class ChestManager
     {
         private Dictionary<string, List<Chest>> roomChests =
         new Dictionary<string, List<Chest>>();
 
         private string currentRoomId;
-        public List<Chest> chests;
+        private List<Chest> chests;
         public IReadOnlyList<Chest> Chests => chests;
         private Texture2D chestTexture;
         public const float MinimumSpawnDistance = 300f;
         private const int MaxSpawnAttempts = 500;
+        private const int ChestWidth = 48;
+        private const int ChestHeight = 32;
 
         private Rectangle movementBounds;
         private Inventory inventory;
-        private itemDatabase database;
+        private ItemDatabase database;
         private Player player;
         private Room room;
         private ItemConfirmationWindow confirmationWindow;
 
-        public chestManager(
+        public ChestManager(
             Texture2D chestTexture,
             Inventory inventory,
-            itemDatabase database,
-             Room room,
+            ItemDatabase database,
+            Room room,
             Rectangle movementBounds)
         {
             chests = new List<Chest>();
@@ -53,10 +55,12 @@ namespace _3902sprint0
         {
             this.confirmationWindow = window;
         }
+
         public void SetRoom(Room room)
         {
             this.room = room;
         }
+
         public void SetRoom(Room room, string roomId)
         {
             this.room = room;
@@ -73,14 +77,17 @@ namespace _3902sprint0
                 CreateRandomChest();
             }
         }
+
         public void SetMovementBounds(Rectangle movementBounds)
         {
             this.movementBounds = movementBounds;
         }
-        public void deleteChest(Chest chest)
+
+        public void DeleteChest(Chest chest)
         {
             chests.Remove(chest);
         }
+
         public void CreateChest(Vector2 position)
         {
             Chest newChest = new Chest(
@@ -96,25 +103,17 @@ namespace _3902sprint0
             chests.Add(newChest);
         }
 
-
-
         public void CreateRandomChest()
         {
             Vector2 spawnPosition = ChestCreator.GetSpawnBehavior(
                 movementBounds,
                 room,
                 player,
-                48,
-                32);
+                ChestWidth,
+                ChestHeight);
 
             CreateChest(spawnPosition);
         }
-
-
-
-
-
-
 
         public void Update(GameTime gameTime)
         {
@@ -122,8 +121,8 @@ namespace _3902sprint0
             {
                 chest.Update(gameTime);
             }
-
         }
+
         public void Draw(SpriteBatch spriteBatch)
         {
             foreach (Chest chest in chests)

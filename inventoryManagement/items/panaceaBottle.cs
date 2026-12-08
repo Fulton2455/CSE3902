@@ -7,67 +7,69 @@ using System.Threading.Tasks;
 
 namespace _3902sprint0
 {
-    internal class PanaceaBottle : Iitem
+    internal class PanaceaBottle : IItem
     {
-        private float useTime = 30f;
-        private float useSpeed = 30f;
+        private const int HealAmount = 10;
+        private const int RestoredMana = 100;
+        private const float CooldownDuration = 30f;
+        private float timeSinceUse = CooldownDuration;
 
-        private const int ManaCost = 20;
+        private const int ManaRequired = 20;
 
 
 
         public string Name { get; set; }
 
-        public bool firstUse = true;
+        public bool FirstUse = true;
         public Texture2D Texture { get; }
-        public bool IsOffCooldown => useTime >= useSpeed;
+        public bool IsOffCooldown => timeSinceUse >= CooldownDuration;
         public PanaceaBottle(Texture2D texture)
         {
             Name = "Panacea Bottle";
             Texture = texture;
 
         }
-        public void cooldownReset()
+        public void CooldownReset()
         {
 
-            useTime = useSpeed;
+            timeSinceUse = CooldownDuration;
         }
-        public void resetToggle()
+        public void ResetToggle()
         {
-            
+
         }
 
         public void ApplyEffect(Player player)
         {
 
-            player.heal(10);
-            player.mana = 100;
+            player.heal(HealAmount);
+            player.mana = RestoredMana;
 
         }
 
 
         public void Update(GameTime gameTime)
         {
-            useTime += (float)gameTime.ElapsedGameTime.TotalSeconds;
+            timeSinceUse += (float)gameTime.ElapsedGameTime.TotalSeconds;
 
-            if (useTime > useSpeed)
+            if (timeSinceUse > CooldownDuration)
             {
-                useTime = useSpeed;
+                timeSinceUse = CooldownDuration;
             }
         }
 
         public void Use(Player player, GameTime gameTime)
         {
-            if (!IsOffCooldown || player.mana < ManaCost)
+            if (!IsOffCooldown || player.mana < ManaRequired)
             {
                 EffectMessage.Show("Out of Mana!", Color.LightGray);
                 return;
             }
-            
-            if (useTime >= useSpeed)
+
+            if (timeSinceUse >= CooldownDuration)
             {
                 ApplyEffect(player);
-                useTime = 0f;
+                timeSinceUse = 0f;
             }
         }
 

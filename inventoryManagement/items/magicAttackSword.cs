@@ -4,8 +4,9 @@ using System;
 
 namespace _3902sprint0
 {
-    internal class magicAttackSword : Iitem
+    internal class MagicAttackSword : IItem
     {
+        private const int DamageBoost = 1;
         public bool IsOffCooldown => true;
 
         private Player swordPlayer;
@@ -15,27 +16,27 @@ namespace _3902sprint0
 
         public string Name { get; set; }
 
-        public bool toggleOff = true;
+        public bool ToggleOff = true;
         public Texture2D Texture { get; }
 
-        public magicAttackSword(Texture2D texture)
+        public MagicAttackSword(Texture2D texture)
         {
             Name = "Magic Attack Sword";
-            Texture = texture;
+            Texture = RedTint.CreateCopy(texture);
         }
 
-        public void cooldownReset()
+        public void CooldownReset()
         {
             Deactivate();
         }
-        public void resetToggle()
+        public void ResetToggle()
         {
             Deactivate();
         }
 
         public void Update(GameTime gameTime)
         {
-            if (!toggleOff && swordPlayer != null)
+            if (!ToggleOff && swordPlayer != null)
             {
                 manaDrainTimer += (float)gameTime.ElapsedGameTime.TotalSeconds;
 
@@ -55,16 +56,16 @@ namespace _3902sprint0
 
         public void ApplyEffect(Player player)
         {
-            if (toggleOff)
+            if (ToggleOff)
             {
                 if (player.mana < ManaDrainAmount)
-                     {
+                {
                     EffectMessage.Show("Out of Mana!", Color.LightGray);
                     return;
                 }
 
-                player.damage += 1;
-                toggleOff = false;
+                player.damage += DamageBoost;
+                ToggleOff = false;
                 swordPlayer = player;
                 manaDrainTimer = 0f;
                 SoundManager.PlaySwordSwing();
@@ -77,12 +78,12 @@ namespace _3902sprint0
 
         private void Deactivate()
         {
-            if (!toggleOff && swordPlayer != null)
+            if (!ToggleOff && swordPlayer != null)
             {
-                swordPlayer.damage -= 1;
+                swordPlayer.damage -= DamageBoost;
             }
 
-            toggleOff = true;
+            ToggleOff = true;
             swordPlayer = null;
             manaDrainTimer = 0f;
         }

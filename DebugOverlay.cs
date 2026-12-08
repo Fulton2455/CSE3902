@@ -6,12 +6,14 @@ using _3902sprint0.Environment;
 
 namespace _3902sprint0
 {
-    
+
     // Draws collision-box outlines for the player, tiles, enemies, fireballs, and chests
-    // while F1 is held. 
-    
+    // while F1 is held.
+
     public class DebugOverlay
     {
+        private const int LineThickness = 2;
+
         private readonly Texture2D pixelTexture;
 
         public DebugOverlay(GraphicsDevice graphicsDevice)
@@ -26,7 +28,7 @@ namespace _3902sprint0
             Room room,
             EnemyManager enemyManager,
             fireballManager fireballManager,
-            chestManager chestManager)
+            ChestManager chestManager)
         {
             if (!Keyboard.GetState().IsKeyDown(Keys.F1))
                 return;
@@ -59,11 +61,10 @@ namespace _3902sprint0
 
         private void DrawRectOutline(SpriteBatch spriteBatch, Rectangle rect, Color color)
         {
-            const int t = 2;
-            spriteBatch.Draw(pixelTexture, new Rectangle(rect.Left, rect.Top, rect.Width, t), color);
-            spriteBatch.Draw(pixelTexture, new Rectangle(rect.Left, rect.Bottom - t, rect.Width, t), color);
-            spriteBatch.Draw(pixelTexture, new Rectangle(rect.Left, rect.Top, t, rect.Height), color);
-            spriteBatch.Draw(pixelTexture, new Rectangle(rect.Right - t, rect.Top, t, rect.Height), color);
+            spriteBatch.Draw(pixelTexture, new Rectangle(rect.Left, rect.Top, rect.Width, LineThickness), color);
+            spriteBatch.Draw(pixelTexture, new Rectangle(rect.Left, rect.Bottom - LineThickness, rect.Width, LineThickness), color);
+            spriteBatch.Draw(pixelTexture, new Rectangle(rect.Left, rect.Top, LineThickness, rect.Height), color);
+            spriteBatch.Draw(pixelTexture, new Rectangle(rect.Right - LineThickness, rect.Top, LineThickness, rect.Height), color);
         }
     }
 }

@@ -7,10 +7,10 @@ using System.Threading.Tasks;
 
 namespace _3902sprint0
 {
-    internal class RobeOfInvisibility : Iitem
+    internal class RobeOfInvisibility : IItem
     {
-        private float useTime = 10f;
-        private float useSpeed = 10f;
+        private const float CooldownDuration = 10f;
+        private float timeSinceUse = CooldownDuration;
 
         private const int ManaCost = 10;
 
@@ -18,22 +18,22 @@ namespace _3902sprint0
 
         public string Name { get; set; }
 
-        public bool firstUse = true;
+        public bool FirstUse = true;
         public Texture2D Texture { get; }
-        public bool IsOffCooldown => useTime >= useSpeed;
+        public bool IsOffCooldown => timeSinceUse >= CooldownDuration;
         public RobeOfInvisibility(Texture2D texture)
         {
             Name = "Robe of Invisibility";
             Texture = texture;
 
         }
-        public void cooldownReset()
+        public void CooldownReset()
         {
 
-            useTime = useSpeed;
+            timeSinceUse = CooldownDuration;
         }
 
-        public void resetToggle()
+        public void ResetToggle()
         {
 
         }
@@ -48,11 +48,11 @@ namespace _3902sprint0
 
         public void Update(GameTime gameTime)
         {
-            useTime += (float)gameTime.ElapsedGameTime.TotalSeconds;
+            timeSinceUse += (float)gameTime.ElapsedGameTime.TotalSeconds;
 
-            if (useTime > useSpeed)
+            if (timeSinceUse > CooldownDuration)
             {
-                useTime = useSpeed;
+                timeSinceUse = CooldownDuration;
             }
         }
 
@@ -63,11 +63,11 @@ namespace _3902sprint0
                 EffectMessage.Show("Out of Mana!", Color.LightGray);
                 return;
             }
-            
-            if (useTime >= useSpeed)
+
+            if (timeSinceUse >= CooldownDuration)
             {
                 ApplyEffect(player);
-                useTime = 0f;
+                timeSinceUse = 0f;
             }
         }
 

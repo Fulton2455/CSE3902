@@ -1,5 +1,4 @@
-﻿
-using _3902sprint0.Environment;
+﻿using _3902sprint0.Environment;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using System.Collections.Generic;
@@ -12,7 +11,7 @@ namespace _3902sprint0
         private readonly List<Bomb> activeBombs = new List<Bomb>();
         private readonly Texture2D bombTexture;
         private readonly Texture2D detonateTexture;
-        private readonly itemDatabase database;
+        private readonly ItemDatabase database;
         private readonly Room room;
         private readonly Rectangle movementBounds;
         private BombHUD bombHUD;
@@ -21,7 +20,7 @@ namespace _3902sprint0
         public List<Bomb> Bombs => activeBombs;
 
         public BombManager(Texture2D bombTexture, Texture2D detonateTexture,
-            Inventory inventory, itemDatabase database, Room room,
+            Inventory inventory, ItemDatabase database, Room room,
             Rectangle movementBounds)
         {
             this.bombTexture = bombTexture;
@@ -30,10 +29,12 @@ namespace _3902sprint0
             this.room = room;
             this.movementBounds = movementBounds;
         }
+
         public void SetBombHUD(BombHUD bombHUD)
         {
             this.bombHUD = bombHUD;
         }
+
         public void SetPlayer(Player player)
         {
             this.player = player;
@@ -65,6 +66,7 @@ namespace _3902sprint0
                     activeBombs.Remove(bomb);
             }
         }
+
         public void Clear()
         {
             activeBombs.Clear();

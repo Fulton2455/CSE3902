@@ -9,20 +9,22 @@ namespace _3902sprint0
 {
     public class Inventory : IKeyHolder
     {
-        public List<Iitem> items = new List<Iitem>();
+        private const int MaxItems = 8;
 
-        public bool haveCompass = false;
-        public bool haveMap = false;
+        public List<IItem> Items = new List<IItem>();
 
-        public List<Bomb> bombs = new List<Bomb>();
-        public Iitem CurrentSword { get; private set; }
+        public bool HaveCompass = false;
+        public bool HaveMap = false;
+
+        public List<Bomb> Bombs = new List<Bomb>();
+        public IItem CurrentSword { get; private set; }
         private readonly Dictionary<LockType, int> keys = new Dictionary<LockType, int>();
 
-        public void AddItem(Iitem item)
+        public void AddItem(IItem item)
         {
-            if ((items.Count < 8))
+            if (Items.Count < MaxItems)
             {
-                items.Add(item);
+                Items.Add(item);
             }
             if (item is MagicSword)
             {
@@ -30,35 +32,34 @@ namespace _3902sprint0
             }
         }
 
-        public void addCompass()
+        public void AddCompass()
         {
-            haveCompass = true;
+            HaveCompass = true;
         }
-        public void addMap()
+        public void AddMap()
         {
-            haveMap = true;
+            HaveMap = true;
         }
         public void ResetItems()
         {
-            foreach (Iitem item in items)
+            foreach (IItem item in Items)
             {
-                item.cooldownReset();
+                item.CooldownReset();
             }
         }
         public void ResetItemToggle()
         {
-            foreach (Iitem item in items)
+            foreach (IItem item in Items)
             {
-                item.resetToggle();
+                item.ResetToggle();
             }
         }
 
-        // Call this when the player picks up a keyhole or diamond key.
         public void AddKey(LockType lockType)
         {
             keys.TryGetValue(lockType, out int count);
             keys[lockType] = count + 1;
-            
+
         }
 
         public bool HasKey(LockType lockType)
