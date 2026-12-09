@@ -2,7 +2,7 @@
 November 11, 2026  
 Sprint 4  
 Iitem.cs, itemDatabase.cs, PlayerItems.cs, Inventory.cs, Chest.cs, chestManager.cs, MagicSword.cs, fireScroll.cs  
-Author of .cs Files: [Author Name]  
+Author of .cs Files: jackson  
 Number of Minutes Spent on Review: 30  
 
 **Readability Comments:**  
