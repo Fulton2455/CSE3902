@@ -221,6 +221,14 @@
 /processorParam:Version=3.8.5.1
 /build:Explosion.png
 
+#begin File.spritefont
+/importer:FontDescriptionImporter
+/processor:FontDescriptionProcessor
+/processorParam:PremultiplyAlpha=True
+/processorParam:TextureFormat=Compressed
+/processorParam:Version=3.8.5.1
+/build:File.spritefont
+
 #begin Fireball.png
 /importer:TextureImporter
 /processor:TextureProcessor
@@ -544,3 +552,7 @@
 /processorParam:Version=3.8.5.1
 /build:sounds/SwordSwing.wav
 
+#begin Fonts/MenuFont.spritefont
+/importer:FontDescriptionImporter
+/processor:FontDescriptionProcessor
+/build:Fonts/MenuFont.spritefont

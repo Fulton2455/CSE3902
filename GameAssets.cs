@@ -41,10 +41,12 @@ namespace _3902sprint0
         public Texture2D WhitePixel { get; private set; }
 
         public Texture2D OldManTexture { get; private set; }
+        public SpriteFont MenuFont { get; private set; }
 
 
         public void Load(ContentManager content, GraphicsDevice graphicsDevice)
         {
+            MenuFont = content.Load<SpriteFont>("Fonts/MenuFont");
             BombTexture = content.Load<Texture2D>("Bomb");
             KnightTexture = content.Load<Texture2D>("Knight");
             MagicSwordTexture = content.Load<Texture2D>("items/MagicSword");
