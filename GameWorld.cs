@@ -416,6 +416,7 @@ namespace _3902sprint0
                 instance.Room,
                 instance.Data.Id);
             rupees.SetRoom(instance.Room, instance.Data.Id);
+
             // Update compass direction
             if (Player.HasCompass)
             {
@@ -430,6 +431,8 @@ namespace _3902sprint0
             boomerangs.SetRoom(instance.Room);   // also removes any boomerang in flight
 
             inventory.ResetItemToggle();
+            Player.ResetDamage();
+
             fireballs.Clear();
             bombManager.Clear();
         }

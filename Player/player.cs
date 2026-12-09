@@ -56,7 +56,7 @@ namespace _3902sprint0
             Terrain = new terrain();
             Terrain.currentState = terrain.terrainState.Stone;
         }
-
+        public void ResetDamage() { damage = DefaultDamage; }
 
         public void SetEnemyManager(EnemyManager enemyManager)
         {
