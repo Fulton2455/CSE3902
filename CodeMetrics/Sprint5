@@ -1,0 +1,13 @@
+Code Metrics Warnings generated using the .editorconfig contents:
+C:\Users\conno\OneDrive\Documents\GitHub\CSE3902\GameWorld.cs(56,16): warning CA1506: '.ctor' is 
+coupled with '49' different types from '10' different namespaces. Rewrite or refactor the code to 
+decrease its class coupling below '41'. 
+C:\Users\conno\OneDrive\Documents\GitHub\CSE3902\Screen\KeybindingsController.cs(166,22): warning 
+CA1502: 'HasKeyboardConflict' has a cyclomatic complexity of '30'. Rewrite or refactor the code to 
+decrease its complexity below '26'.  
+C:\Users\conno\OneDrive\Documents\GitHub\CSE3902\GameWorld.cs(56,16): warning CA1506: '.ctor' is 
+coupled with '49' different types from '10' different namespaces. Rewrite or refactor the code to 
+decrease its class coupling below '41'. 
+C:\Users\conno\OneDrive\Documents\GitHub\CSE3902\Screen\KeybindingsController.cs(166,22): warning 
+CA1502: 'HasKeyboardConflict' has a cyclomatic complexity of '30'. Rewrite or refactor the code to 
+decrease its complexity below '26'.
