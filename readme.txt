@@ -101,6 +101,13 @@ a boomerng item has been added that bounces around walls and passes through enem
 
 duplicate sprite items have been given a red tint to make them easier to identify.
 
+the inventory now works more like zelda. press tab to open the inventory screen, the game is paused while it is open.
+pick an item with the arrow keys/wasd, the 1-8 keys, or by clicking on it, then press tab or escape to close the screen.
+press space to use the selected item, it is shown in the item box next to the sword box in the hud and flashes blue when it is ready to use again.
+the number keys no longer use items, so they no longer clash with the shop and chest keys.
+the inventory screen also shows if you have the map and compass, your rupees, bombs, keys, and diamond keys, and the dungeon map for the current level (buy the map from the shopkeeper to see every room).
+tab and space can be changed in settings > keybindings, and changing the bomb key there now works.
+
 major refactoring has been done.
 
 win+R %APPDATA%\3902sprint0\achievements to find achievment file.
