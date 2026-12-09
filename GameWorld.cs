@@ -20,7 +20,6 @@ namespace _3902sprint0
     {
         private const string StartRoomId = "d1_c6";
         private const int MinimapMargin = 20;
-        private static readonly Vector2 RupeeSpawnPosition = new Vector2(500, 300);
         private static readonly Vector2 PlayerSpawnPosition = new Vector2(300, 300);
         private static readonly Vector2 StartChestPosition = new Vector2(600, 300);
         private static readonly Vector2 EffectMessageOffset = new Vector2(0, 90);
@@ -37,7 +36,6 @@ namespace _3902sprint0
         private readonly LevelHUD levelHUD;
         private readonly CurrentSwordHUD currentSwordHUD;
 
-        private readonly Rupee rupee;
         private readonly RupeeHUD rupeeHUD;
 
         private readonly fireballManager fireballs;
@@ -59,7 +57,6 @@ namespace _3902sprint0
 
         private readonly CompassPointer level1CompassPointer;
         private readonly CompassPointer level2CompassPointer;
-        private readonly Compass compass;
         private readonly CompassHUD compassHUD;
         private RoomSide? compassDirection;
         private readonly AchievementManager achievements;
@@ -70,18 +67,11 @@ namespace _3902sprint0
         private readonly MapHUD level1MapHUD;
         private readonly MapHUD level2MapHUD;
 
-        private bool relicCollected;
-
         public Player Player { get; }
 
         public bool IsDeathAnimationFinished => Player.HasFinishedDying;
 
-
-
         public Color BackgroundColor => Player.Terrain.terrainColor;
-
-        private bool IsInChestRoom =>
-            roomManager.Current.Data.Id == StartRoomId;
 
         public GameWorld(
         GraphicsDevice graphicsDevice,
@@ -95,10 +85,7 @@ namespace _3902sprint0
             debugOverlay = new DebugOverlay(graphicsDevice);
             levelProgression = new LevelProgression();
 
-      
-
             // Compass
-            compass = new Compass(assets.CompassTexture);
             compassHUD = new CompassHUD(assets.GameFont, assets.CompassTexture);
 
             EffectMessage.Load(assets.GameFont);
@@ -139,8 +126,8 @@ namespace _3902sprint0
 
             // Each floor has its own compass destination. Level 1 points to its
             // diamond-key room; Level 2 points to the Stone Boss room.
-            level1CompassPointer = new CompassPointer(dungeon, StartRoomId);
-            level2CompassPointer = new CompassPointer(dungeon, "d2_a1", "d2_d2");
+            level1CompassPointer = new CompassPointer(dungeon);
+            level2CompassPointer = new CompassPointer(dungeon, "d2_d2");
             compassDirection = level1CompassPointer.DirectionFrom(StartRoomId);
 
             var roomTextures = new RoomTextures(
@@ -231,11 +218,7 @@ namespace _3902sprint0
 
             bombManager = new BombManager(
                 assets.BombTexture,
-                assets.DetonateTexture,
-                inventory,
-                database,
-                startRoom,
-                roomBounds);
+                assets.DetonateTexture);
 
             bombManager.SetPlayer(Player);
             Player.SetBombManager(bombManager);
@@ -312,10 +295,6 @@ namespace _3902sprint0
             bombHUD.UpdateCount(Player.BombCount);
 
             rupees.Update(gameTime);
-
-            // Compass only updates in the starting chest room.
-            if (IsInChestRoom && Player.HasCompass)
-                compass.Update(Player);
 
             fireballs.Update(gameTime);
             boomerangs.Update(gameTime, BoomerangItem.GetPlayerCenter(Player));
@@ -431,7 +410,7 @@ namespace _3902sprint0
         private void OnRoomEntered(RoomInstance instance)
         {
             Player.SetRoom(instance.Room);
-            achievements.Unlock("test_unlock");
+
             // Update chest room
             chests.SetRoom(
                 instance.Room,

@@ -22,8 +22,6 @@ namespace _3902sprint0
         private readonly PlayerMovement movement;
         private readonly PlayerCombat combat;
         private readonly PlayerItems items;
-        private readonly SwitchTerrain terrainHandler;
-
 
         public Player(
             Vector2 startingLocation,
@@ -49,7 +47,6 @@ namespace _3902sprint0
             movement = new PlayerMovement(this);
             combat = new PlayerCombat(this);
             items = new PlayerItems(this);
-            terrainHandler = new SwitchTerrain(this);
 
             Health = playerMaxHealth;
 
@@ -61,7 +58,6 @@ namespace _3902sprint0
         public void SetEnemyManager(EnemyManager enemyManager)
         {
             this.enemyManager = enemyManager;
-            Terrain.SetEnemyManager(enemyManager);
         }
 
         public void SetRoom(Room room) { currentRoom = room; }

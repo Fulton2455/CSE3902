@@ -2,7 +2,6 @@
 {
     public static class Achievements
     {
-        private const string TestUnlock = "test_unlock";
         private const string FirstChest = "first_chest";
         private const string FoundCompass = "found_compass";
         private const string Rupees = "rupees_4";
@@ -30,9 +29,6 @@
             manager.Register(new AchievementDefinition(ItemCollector, "Item Collector", "fill your inventory", goal: 8));
             manager.Register(new AchievementDefinition(RelicCollector, "Relic Collector", "Collect The Relic"));
         }
-
-
-        public static void RoomEntered() => manager?.Unlock(TestUnlock);
 
         public static void RelicCollected() => manager?.Unlock(RelicCollector);
 

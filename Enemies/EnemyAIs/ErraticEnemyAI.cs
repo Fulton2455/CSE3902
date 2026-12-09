@@ -7,9 +7,6 @@ namespace _3902sprint0
     {
         private static readonly Random random = new Random();
         private Direction direction;
-        private float directionTime;
-
-        private bool isPaused;
         private float stateTimer;
 
         public bool IsPaused

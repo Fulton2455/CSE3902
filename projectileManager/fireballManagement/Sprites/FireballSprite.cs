@@ -11,13 +11,11 @@ namespace _3902sprint0
 {
         private Rectangle sourceRectangle;
 
-        private Vector2 direction = Vector2.UnitX;
         private float rotation = 0f;
         public void SetDirection(Vector2 direction)
         {
             if (direction != Vector2.Zero)
             {
-                this.direction = Vector2.Normalize(direction);
                 rotation = (float)Math.Atan2(direction.Y, direction.X);
             }
         }

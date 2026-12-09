@@ -13,9 +13,6 @@ namespace _3902sprint0
         private BombSprite sprite;
         private BombSpriteActive spriteActive;
 
-       
-        private float explosionTimer = 0.5f;
-
         public bool IsExplosionActive { get; private set; }
 
 

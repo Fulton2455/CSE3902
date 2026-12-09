@@ -8,14 +8,15 @@ namespace _3902sprint0.Environment.Rooms
         private readonly DungeonMap dungeon;
         public string TargetRoomId { get; }
 
-        public CompassPointer(DungeonMap dungeon, string startRoomId)
-            : this(dungeon, startRoomId, dungeon.FindDiamondKeyRoom())
+        // Points to the floor's diamond-key room.
+        public CompassPointer(DungeonMap dungeon)
+            : this(dungeon, dungeon.FindDiamondKeyRoom())
         {
         }
 
         // Allows a floor to use a destination other than the diamond-key room,
         // such as the boss room on Level 2.
-        public CompassPointer(DungeonMap dungeon, string startRoomId, string targetRoomId)
+        public CompassPointer(DungeonMap dungeon, string targetRoomId)
         {
             this.dungeon = dungeon;
             TargetRoomId = targetRoomId;
@@ -45,23 +46,6 @@ namespace _3902sprint0.Environment.Rooms
                 }
             }
             return null; // target unreachable
-        }
-
-        private string FarthestFrom(string startId)
-        {
-            var seen = new HashSet<string> { startId };
-            var queue = new Queue<string>();
-            queue.Enqueue(startId);
-            string last = startId;
-
-            while (queue.Count > 0)
-            {
-                last = queue.Dequeue();
-                foreach (RoomSide side in Enum.GetValues(typeof(RoomSide)))
-                    if (dungeon.Get(last).Links.TryGetValue(side, out string next) && next != null && seen.Add(next))
-                        queue.Enqueue(next);
-            }
-            return last; // last room dequeued = farthest by door count
         }
     }
 }

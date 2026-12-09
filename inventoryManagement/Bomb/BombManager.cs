@@ -11,23 +11,15 @@ namespace _3902sprint0
         private readonly List<Bomb> activeBombs = new List<Bomb>();
         private readonly Texture2D bombTexture;
         private readonly Texture2D detonateTexture;
-        private readonly ItemDatabase database;
-        private readonly Room room;
-        private readonly Rectangle movementBounds;
         private BombHUD bombHUD;
         private Player player;
 
         public List<Bomb> Bombs => activeBombs;
 
-        public BombManager(Texture2D bombTexture, Texture2D detonateTexture,
-            Inventory inventory, ItemDatabase database, Room room,
-            Rectangle movementBounds)
+        public BombManager(Texture2D bombTexture, Texture2D detonateTexture)
         {
             this.bombTexture = bombTexture;
             this.detonateTexture = detonateTexture;
-            this.database = database;
-            this.room = room;
-            this.movementBounds = movementBounds;
         }
 
         public void SetBombHUD(BombHUD bombHUD)

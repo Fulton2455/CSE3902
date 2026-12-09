@@ -68,7 +68,6 @@ namespace _3902sprint0
                 GraphicsDevice.PresentationParameters.BackBufferHeight);
 
             SoundManager.LoadContent(Content);
-           
 
             assets = new GameAssets();
             assets.Load(Content, GraphicsDevice);
@@ -78,8 +77,6 @@ namespace _3902sprint0
                assets.WhitePixel,
                assets.GameFont,
                ScreenScaler.GetRoomBounds());
-
-            achievements = new AchievementManager("player1", assets.WhitePixel, assets.GameFont, ScreenScaler.GetRoomBounds());
             Achievements.Initialize(achievements);
 
             screens = new GameScreenManager(

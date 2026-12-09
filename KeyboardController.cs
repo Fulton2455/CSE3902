@@ -4,7 +4,7 @@ namespace _3902sprint0
 {
 
     /// <summary>
-    /// Controller class that handles keyboard input for player movement and actions. It implements the IController interface and provides methods to update the player's direction based on keyboard input and check the quit, die, revive, bomb and use-item keys.
+    /// Controller class that handles keyboard input for player movement and actions. It implements the IController interface and provides methods to update the player's direction based on keyboard input and check the die, revive, bomb and use-item keys.
     /// Which keys trigger each action comes from ControlBindings, so they can be changed at runtime.
     /// </summary>
     public class KeyboardController : IController
@@ -25,12 +25,6 @@ namespace _3902sprint0
             this.bindings = bindings;
         }
 
-        // starts the proccess of exiting the game if the quit key is pressed
-        public bool isQuit()
-        {
-            return Keyboard.GetState().IsKeyDown(bindings.QuitKey);
-        }
-
         // starts the proccess of dying if the die key is pressed
         public bool die()
         {
@@ -45,11 +39,6 @@ namespace _3902sprint0
         public bool revive()
         {
             return Keyboard.GetState().IsKeyDown(bindings.ReviveKey);
-        }
-
-        public string terrain()
-        {
-            return "null";
         }
 
         // true on the frame the use-item key is pressed; it uses the item selected on the inventory screen

@@ -22,9 +22,6 @@ namespace _3902sprint0
 
                 Move(gameTime, IsHurt ? Vector2.Zero : direction);
                 Location = PlayerGeometry.ClampToWorld(Location, Width, Height);
-
-                if (!IsAttacking)
-                    newTerrain(gameTime);
             }
 
             PlayerSprite1.SetFacing(Facing);
