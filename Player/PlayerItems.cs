@@ -1,18 +1,19 @@
-﻿using System;
+﻿
+using System;
 using Microsoft.Xna.Framework;
 
 namespace _3902sprint0
 {
-    // Item use plus mana regeneration (mana is what items spend).
+    // Handles player item usage and mana regeneration.
     public class PlayerItems
     {
         private const float ManaRegenIntervalSeconds = 1f;
 
-        private readonly Player p;
+        private readonly Player player;
 
         public PlayerItems(Player player)
         {
-            p = player;
+            this.player = player;
         }
 
         public void Update(GameTime gameTime)
@@ -20,44 +21,79 @@ namespace _3902sprint0
             RegenerateMana(gameTime);
         }
 
+        // Regenerate mana at fixed intervals without exceeding MaxMana.
         internal void RegenerateMana(GameTime gameTime)
         {
-            if (p.mana >= Player.MaxMana)
+            if (player.mana >= Player.MaxMana)
             {
-                p.mana = Player.MaxMana;
-                p.manaRegenerationTimer = 0f;
+                player.mana = Player.MaxMana;
+                player.manaRegenerationTimer = 0f;
                 return;
             }
 
-            p.manaRegenerationTimer += (float)gameTime.ElapsedGameTime.TotalSeconds;
-            if (p.manaRegenerationTimer < ManaRegenIntervalSeconds)
-                return;
+            player.manaRegenerationTimer +=
+                (float)gameTime.ElapsedGameTime.TotalSeconds;
 
-            int regenerated = (int)(p.manaRegenerationTimer * Player.ManaRegenerationRate);
-            p.mana = Math.Min(p.mana + regenerated, Player.MaxMana);
-            p.manaRegenerationTimer %= ManaRegenIntervalSeconds;
+            if (player.manaRegenerationTimer < ManaRegenIntervalSeconds)
+            {
+                return;
+            }
+
+            int regenerated = (int)(
+                player.manaRegenerationTimer *
+                Player.ManaRegenerationRate);
+
+            player.mana = Math.Min(
+                player.mana + regenerated,
+                Player.MaxMana);
+
+            // Preserve the remaining time for the next regeneration.
+            player.manaRegenerationTimer %= ManaRegenIntervalSeconds;
         }
 
         public void UseItem(GameTime gameTime)
         {
-            int slot = p.Keyboard.items();
-            if (slot < 0 || slot >= p.inventory.Items.Count)
-                return;
+            int slot = player.Keyboard.items();
 
-            IItem item = p.inventory.Items[slot];
+            if (!IsValidSlot(slot))
+            {
+                return;
+            }
+
+            IItem item = player.inventory.Items[slot];
+
             if (!item.IsOffCooldown)
+            {
                 return;
+            }
 
-            item.Use(p, gameTime);
-            p.PlayUseItemPose();
-            p.inventoryHUD.FlashSlot(slot);
+            item.Use(player, gameTime);
+            PlayItemFeedback(slot);
         }
 
+        // Prevent access to empty or invalid inventory slots.
+        private bool IsValidSlot(int slot)
+        {
+            return slot >= 0 &&
+                slot < player.inventory.Items.Count;
+        }
+
+        // Keep animation and HUD feedback separate from item usage.
+        private void PlayItemFeedback(int slot)
+        {
+            player.PlayUseItemPose();
+            player.inventoryHUD.FlashSlot(slot);
+        }
+
+        // Debug method for generating an item without mouse interaction.
         public void ForceChestItem()
         {
-            var chests = p.chestManager.Chests;
+            var chests = player.chestManager.Chests;
+
             if (chests.Count == 0)
+            {
                 return;
+            }
 
             chests[0].ForceGenerateItem();
         }
