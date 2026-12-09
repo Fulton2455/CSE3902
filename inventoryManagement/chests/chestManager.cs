@@ -1,34 +1,37 @@
-﻿using _3902sprint0.Environment;
-using System;
+﻿
+using _3902sprint0.Environment;
 using System.Collections.Generic;
 using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 
 namespace _3902sprint0
 {
+    // Manages chest creation, room storage, and interaction.
     public class ChestManager
     {
-        private Dictionary<string, List<Chest>> roomChests =
-        new Dictionary<string, List<Chest>>();
-
-        private string currentRoomId;
-        private List<Chest> chests;
-        public IReadOnlyList<Chest> Chests => chests;
-        private Texture2D chestTexture;
         public const float MinimumSpawnDistance = 300f;
-        private const int MaxSpawnAttempts = 500;
+
         private const int ChestWidth = 48;
         private const int ChestHeight = 32;
 
+        // Store chests separately for each room to preserve their state.
+        private readonly Dictionary<string, List<Chest>> roomChests =
+            new Dictionary<string, List<Chest>>();
+
+        private List<Chest> chests;
+
+        public IReadOnlyList<Chest> Chests => chests;
+
+        private readonly Texture2D chestTexture;
+        private readonly Inventory inventory;
+        private readonly ItemDatabase database;
+
         private Rectangle movementBounds;
-        private Inventory inventory;
-        private ItemDatabase database;
         private Player player;
         private Room room;
         private ItemConfirmationWindow confirmationWindow;
+        private Mousecontroller mouse = new Mousecontroller();
 
         public ChestManager(
             Texture2D chestTexture,
@@ -46,14 +49,22 @@ namespace _3902sprint0
             this.movementBounds = movementBounds;
         }
 
+        // Use the shared mouse controller when custom bindings are available.
+        public void SetMouseController(Mousecontroller controller)
+        {
+            mouse = controller
+                ?? throw new System.ArgumentNullException(nameof(controller));
+        }
+
         public void SetPlayer(Player player)
         {
             this.player = player;
         }
 
-        public void SetConfirmationWindow(ItemConfirmationWindow window)
+        public void SetConfirmationWindow(
+            ItemConfirmationWindow window)
         {
-            this.confirmationWindow = window;
+            confirmationWindow = window;
         }
 
         public void SetRoom(Room room)
@@ -61,21 +72,23 @@ namespace _3902sprint0
             this.room = room;
         }
 
+        // Restore existing chests when revisiting a room.
+        // Create a new chest only when entering a new room.
         public void SetRoom(Room room, string roomId)
         {
             this.room = room;
-            currentRoomId = roomId;
 
-            if (roomChests.ContainsKey(roomId))
+            if (roomChests.TryGetValue(
+                roomId, out List<Chest> existingChests))
             {
-                chests = roomChests[roomId];
+                chests = existingChests;
+                return;
             }
-            else
-            {
-                chests = new List<Chest>();
-                roomChests[roomId] = chests;
-                CreateRandomChest();
-            }
+
+            chests = new List<Chest>();
+            roomChests[roomId] = chests;
+
+            CreateRandomChest();
         }
 
         public void SetMovementBounds(Rectangle movementBounds)
@@ -103,6 +116,7 @@ namespace _3902sprint0
             chests.Add(newChest);
         }
 
+        // Delegate spawn position calculations to ChestCreator.
         public void CreateRandomChest()
         {
             Vector2 spawnPosition = ChestCreator.GetSpawnBehavior(
@@ -115,8 +129,83 @@ namespace _3902sprint0
             CreateChest(spawnPosition);
         }
 
+        // Debug method that generates an item from the nearest
+        // unopened chest without requiring mouse interaction.
+        public bool ForceGenerateItem()
+        {
+            Chest nearestChest = FindNearestUnopenedChest();
+
+            if (nearestChest == null)
+            {
+                return false;
+            }
+
+            return nearestChest.ForceGenerateItem();
+        }
+
+        private Chest FindNearestUnopenedChest()
+        {
+            if (player == null)
+            {
+                return null;
+            }
+
+            Chest nearestChest = null;
+            float nearestDistance = float.MaxValue;
+
+            Vector2 playerPosition = player.getPosition();
+
+            foreach (Chest chest in chests)
+            {
+                if (chest.IsOpen)
+                {
+                    continue;
+                }
+
+                float distance = Vector2.DistanceSquared(
+                    playerPosition, chest.Location);
+
+                if (distance < nearestDistance)
+                {
+                    nearestDistance = distance;
+                    nearestChest = chest;
+                }
+            }
+
+            return nearestChest;
+        }
+
+        // Route mouse interaction to a single chest.
+        private void HandleChestInteraction()
+        {
+            if (confirmationWindow != null && confirmationWindow.IsOpen)
+            {
+                return;
+            }
+
+            Vector2 mousePosition = mouse.RightClickPressed();
+
+            if (mousePosition == Vector2.Zero)
+            {
+                return;
+            }
+
+            foreach (Chest chest in chests)
+            {
+                if (chest.TryInteract(mousePosition))
+                {
+                    // Prevent one interaction from opening multiple chests.
+                    break;
+                }
+            }
+        }
+
         public void Update(GameTime gameTime)
         {
+            // Read interaction input once per frame.
+            HandleChestInteraction();
+
+            // Use a copy because a chest may remove itself during Update.
             foreach (Chest chest in chests.ToList())
             {
                 chest.Update(gameTime);
