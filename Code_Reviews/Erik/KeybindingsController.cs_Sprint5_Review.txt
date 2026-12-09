@@ -1,0 +1,107 @@
+Erik Zhang
+12-09-2026
+Sprint number: 5
+Name of the .cs file being reviewed: KeybindingsController.cs (Screen/KeybindingsController.cs)
+Author of the .cs file being reviewed: Xu Lu
+Number of minutes taken to complete the review: 25 minutes
+
+Specific comments on what is readable:
+    - The class has one job (wait for the next key or mouse button and store it in `ControlBindings`), and
+      the method names read like the steps of that job: `BeginRebinding`, `CaptureKeyboard`,
+      `HasKeyboardConflict`, `ApplyKeyboardBinding` and `CompleteRebinding`. Each method is short enough to
+      understand without scrolling.
+
+    - `IsRebinding` is worked out from `ActiveAction` instead of being stored in its own bool, so there is
+      only one piece of state to follow and the two can never disagree.
+
+    - The comment in `BeginRebinding` ("Ignore the input that opened the binding button.") explains *why*
+      the keyboard and mouse states are saved there. Without it, a reader would not realize that the click
+      on the ATTACK button would otherwise be picked up as the new attack button on the very next frame,
+      before the player has chosen anything.
+
+    - Every outcome sets a short `StatusMessage` ("PRESS KEY...", "KEY ALREADY IN USE", "BINDING UPDATED",
+      "DEFAULTS RESTORED"), and both the keyboard path and the mouse path finish through the same
+      `CompleteRebinding` method, so the flow from "button clicked" to "binding saved" is easy to trace.
+
+Specific comments on what is not readable (areas for improvement):
+    - Braceless multi-line `if` statements in `HasKeyboardConflict`:
+      Each check spreads its condition over two or three lines and then puts `return true;` on the next
+      line without braces, at the same indentation as the condition's continuation line. It is hard to see
+      where the condition ends and the body starts. The same class uses braces in `CaptureMouse`,
+      `ApplyMouseBinding` and the Escape check in `Update`, so adding them here would also make the file
+      consistent with itself.
+
+    - The list of rebindable actions is written out four times:
+      `TryApply`, `ApplyKeyboardBinding`, `IsMouseAction` and `HasKeyboardConflict` each spell out the
+      `MenuAction.Rebind...` values, and `MenuRenderer.GetBindingLabel` repeats them a fifth time. To answer
+      "which controls can be rebound, and is each one a key or a mouse button?" a reader has to compare all
+      of these lists and check that they agree. The menu side had a matching magic number: `MenuLayout` and
+      `MenuRenderer` used `index < 8` / `i < 8` to mean "the first 8 buttons are bindings" (I replaced both
+      with `MenuLayout.KeybindingRowCount` when adding two rows this sprint).
+
+    - Status message text doubles as state:
+      `MenuRenderer.DrawRebindingStatus` picks the red `DeathTitleColor` with
+      `StatusMessage.Contains("ALREADY IN USE")`. Someone reading `KeybindingsController` has no way to know
+      that rewording "KEY ALREADY IN USE" would also change the color on screen. A small enum or a
+      `HasConflict` property next to `StatusMessage` would make that link visible.
+
+Specific comments on code quality:
+    - The BOMB binding never reached the game:
+      `ApplyKeyboardBinding` writes `controls.BombKey`, but on master the only code that read `BombKey` was
+      this class (for conflicts) and `MenuRenderer` (for the label). `KeyboardController.Bomb()` still
+      checked `Keys.B`, so after rebinding BOMB the menu showed the new key while the game kept using B.
+      This is fixed on ErikZhang-Sprint5 (`Bomb()` now reads `bindings.BombKey`). Because the menu can look
+      correct while the game ignores the new key, each row is worth testing in game after it is added.
+
+    - The reserved-key list is kept by hand and is out of date:
+      `HasKeyboardConflict` reserves the terrain keys (I, F, T) and `QuitKey`, but nothing in the game reads
+      the terrain keys, and `QuitKey` is Escape, which `Update` already treats as "cancel" before
+      `CaptureKeyboard` runs, so that check can never be hit. Meanwhile, keys the game does use are missing
+      because they are hard-coded outside `ControlBindings`: E opens a shop (`NPCmanager`) and F1 shows the
+      debug hitboxes (`DebugOverlay`). Nothing stops the player from binding MOVE UP to E, and then every
+      press of it next to the shopkeeper also opens or closes the shop. Moving those keys into
+      `ControlBindings` and having it expose one list of every key in use would keep this check correct
+      automatically.
+
+    - Input is read directly from MonoGame:
+      `BeginRebinding` and `Update` call `Keyboard.GetState()` and `Mouse.GetState()` and keep their own
+      previous states, which repeats the edge detection `MenuInput` already does every frame for the same
+      menu. Because the states come from static calls, a test cannot feed in a fake key press, so the
+      conflict rules can only be checked by hand in game. Having `GameScreenManager` pass the current
+      keyboard and mouse states into `Update` (`MenuInput` already reads them each frame and could expose
+      them) would remove the duplication and make the class testable.
+
+    - Escape is hard-coded as the cancel key:
+      Escape is also the default PAUSE key, so once PAUSE has been moved to another key it cannot be set
+      back to Escape from its row (pressing Escape cancels instead). The only way back is RESET KEYBINDINGS,
+      which also resets every other binding. The prompt only says "PRESS KEY...", so players are never told
+      that Escape cancels. Mentioning it in the prompt (for example "PRESS KEY... (ESC TO CANCEL)") would at
+      least make the rule visible.
+
+    - Low coupling (good):
+      Apart from MonoGame input, the class depends only on `ControlBindings`, `MenuAction` and
+      `MouseButton`. It knows nothing about the renderer or the screen flow, and `GameScreenManager` gives
+      rebinding priority with a single `if (keybindings.IsRebinding)` check. Because the controller edits
+      the one shared `ControlBindings` instance, a new binding takes effect everywhere (player, chests, menu
+      input) as soon as it is saved, with no restart or copy step.
+
+Hypothetical Change Analysis:
+    - Hypothetical Change:
+      Add a SHOP row to the keybindings menu so the key that opens a shop (currently hard-coded to E in
+      `NPCmanager`) can be rebound the same way as BOMB and PAUSE.
+
+    - How current implementation supports/fails it:
+      The current implementation partially supports this. The capture flow is generic: `BeginRebinding`,
+      the Escape cancel, the new-key-only check in `CaptureKeyboard`, the conflict message and
+      `CompleteRebinding` would all work for the new row without any changes. What makes it harder is that
+      the list of actions is not kept in one place. The change needs a `ShopKey` property and reset line in
+      `ControlBindings`, a new `MenuAction` value, a new `MenuButton` in `GameMenus`, a case in `TryApply`,
+      a case in `ApplyKeyboardBinding`, a new block in `HasKeyboardConflict`, a case in
+      `MenuRenderer.GetBindingLabel`, a larger `MenuLayout.KeybindingRowCount`, and finally `NPCmanager`
+      reading the binding instead of `Keys.E`. Adding the INVENTORY and USE ITEM rows this sprint took
+      exactly these steps and touched six files on the settings side alone. The risky step is
+      `HasKeyboardConflict`: if it is forgotten, the game still compiles and the menu still works, but two
+      actions can quietly end up on the same key. Keeping one table of bindable controls (label,
+      `MenuAction`, getter, setter, key or mouse) that `TryApply`, `ApplyKeyboardBinding`,
+      `HasKeyboardConflict` and `GetBindingLabel` all read from would reduce the menu side of this change
+      to adding one table entry.
