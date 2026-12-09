@@ -13,6 +13,7 @@ namespace _3902sprint0
         public Point Pointer { get; private set; }
         public bool Clicked { get; private set; }
         public bool PausePressed { get; private set; }
+        public bool InventoryPressed { get; private set; }
 
         public MenuInput(ControlBindings controls)
         {
@@ -29,6 +30,9 @@ namespace _3902sprint0
 
             PausePressed = keyboard.IsKeyDown(controls.PauseKey)
                 && previousKeyboard.IsKeyUp(controls.PauseKey);
+
+            InventoryPressed = keyboard.IsKeyDown(controls.InventoryKey)
+                && previousKeyboard.IsKeyUp(controls.InventoryKey);
 
             Vector2 virtualPosition = ScreenScaler.ToVirtual(mouse.X, mouse.Y);
             Pointer = new Point((int)virtualPosition.X, (int)virtualPosition.Y);

@@ -87,6 +87,12 @@ namespace _3902sprint0
                     new MenuButton("PAUSE",
                         MenuAction.RebindPause),
 
+                    new MenuButton("INVENTORY",
+                        MenuAction.RebindInventory),
+
+                    new MenuButton("USE ITEM",
+                        MenuAction.RebindUseItem),
+
                     new MenuButton("ATTACK",
                         MenuAction.RebindAttack),
 

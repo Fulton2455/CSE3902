@@ -51,38 +51,30 @@ namespace _3902sprint0
             player.manaRegenerationTimer %= ManaRegenIntervalSeconds;
         }
 
+        // The use-item key activates the item selected on the inventory screen.
         public void UseItem(GameTime gameTime)
         {
-            int slot = player.Keyboard.items();
-
-            if (!IsValidSlot(slot))
+            if (!player.Keyboard.UseItemPressed())
             {
                 return;
             }
 
-            IItem item = player.inventory.Items[slot];
+            IItem item = player.inventory.SelectedItem;
 
-            if (!item.IsOffCooldown)
+            if (item == null || !item.IsOffCooldown)
             {
                 return;
             }
 
             item.Use(player, gameTime);
-            PlayItemFeedback(slot);
-        }
-
-        // Prevent access to empty or invalid inventory slots.
-        private bool IsValidSlot(int slot)
-        {
-            return slot >= 0 &&
-                slot < player.inventory.Items.Count;
+            PlayItemFeedback();
         }
 
         // Keep animation and HUD feedback separate from item usage.
-        private void PlayItemFeedback(int slot)
+        private void PlayItemFeedback()
         {
             player.PlayUseItemPose();
-            player.inventoryHUD.FlashSlot(slot);
+            player.inventoryHUD.FlashItemBox();
         }
 
         // Debug method for generating an item without mouse interaction.

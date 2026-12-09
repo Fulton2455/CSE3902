@@ -21,6 +21,8 @@ namespace _3902sprint0
         private const int AudioActionSpacing = 10;
 
         // Keybindings layout.
+        // Number of rebindable actions listed above the Reset and Back buttons.
+        public const int KeybindingRowCount = 10;
         private const int KeybindingWidth = 420;
         private const int KeybindingButtonWidth = 200;
         private const int KeybindingRowHeight = 40;
@@ -178,7 +180,7 @@ namespace _3902sprint0
                 (KeybindingRowHeight + KeybindingRowSpacing);
 
             // Individual keybinding buttons.
-            if (index < 8)
+            if (index < KeybindingRowCount)
             {
                 return new Rectangle(
                     left + KeybindingWidth - KeybindingButtonWidth,

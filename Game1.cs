@@ -97,12 +97,21 @@ namespace _3902sprint0
 
         protected override void Update(GameTime gameTime)
         {
+            bool inventoryWasOpen = screens.IsInventoryOpen;
             screens.Update();
             if (screens.IsPlaying)
             {
                 world.Update(gameTime);
                 if (world.IsDeathAnimationFinished) screens.ShowDeathScreen();
                 else if (world.IsVictoryComplete) screens.ShowVictoryScreen();
+            }
+            else if (screens.IsInventoryOpen)
+            {
+                // Gameplay is frozen; only the inventory screen runs.
+                if (!inventoryWasOpen)
+                    world.OpenInventory();
+
+                world.UpdateInventory(gameTime);
             }
             base.Update(gameTime);
         }
@@ -121,6 +130,9 @@ namespace _3902sprint0
 
             if (screens.IsWorldVisible && world != null)
                 world.Draw(spriteBatch, gameTime);
+
+            if (screens.IsInventoryOpen)
+                world.DrawInventory(spriteBatch, gameTime);
 
             screens.Draw(spriteBatch);
 

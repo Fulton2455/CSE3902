@@ -901,7 +901,7 @@ namespace _3902sprint0
                 Rectangle bounds = MenuLayout.ButtonBounds(
                     screenSize, i, menu);
 
-                if (i < 8)
+                if (i < MenuLayout.KeybindingRowCount)
                 {
                     Vector2 position =
                         MenuLayout.KeybindingLabelPosition(
@@ -962,6 +962,12 @@ namespace _3902sprint0
 
                 case MenuAction.RebindPause:
                     return controls.PauseKey.ToString();
+
+                case MenuAction.RebindInventory:
+                    return controls.InventoryKey.ToString();
+
+                case MenuAction.RebindUseItem:
+                    return controls.UseItemKey.ToString();
 
                 case MenuAction.RebindAttack:
                     return controls.AttackButton + " Mouse";

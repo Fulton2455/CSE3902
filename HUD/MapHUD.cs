@@ -6,7 +6,8 @@ using _3902sprint0.Environment.Rooms;
 namespace _3902sprint0
 {
     /// <summary>
-    /// Draws the dungeon minimap in the top-right corner of the screen.
+    /// Draws the dungeon minimap in the top-right corner of the screen,
+    /// and on the inventory screen when asked for a different position.
     /// Without the map item only rooms the player has visited are shown.
     /// With the map item every reachable room is shown.
     /// With the compass the floor's objective room gets a red dot.
@@ -32,8 +33,7 @@ namespace _3902sprint0
         private readonly RoomVisitTracker tracker;
         private readonly Texture2D pixel;
         private readonly string targetRoomId;
-        private readonly Rectangle panel;
-        private readonly Point origin;
+        private readonly Point topRight;
 
         /// <param name="topRight">Screen position of the panel's top-right corner.</param>
         public MapHUD(DungeonMap dungeon, DungeonLayout layout, RoomVisitTracker tracker,
@@ -44,19 +44,27 @@ namespace _3902sprint0
             this.tracker = tracker;
             this.pixel = whitePixel;
             this.targetRoomId = treasureRoomId;
+            this.topRight = topRight;
 
-            int gridWidth = layout.Width * Pitch - Gap;
-            int gridHeight = layout.Height * Pitch - Gap;
-            panel = new Rectangle(
-                topRight.X - gridWidth - Padding * 2,
-                topRight.Y,
-                gridWidth + Padding * 2,
-                gridHeight + Padding * 2);
-            origin = new Point(panel.X + Padding, panel.Y + Padding);
+            Size = new Point(
+                layout.Width * Pitch - Gap + Padding * 2,
+                layout.Height * Pitch - Gap + Padding * 2);
         }
+
+        /// <summary>Width and height of the map panel, which depend on the floor's layout.</summary>
+        public Point Size { get; }
 
         public void Draw(SpriteBatch spriteBatch, GameTime gameTime, bool hasMap, bool hasCompass)
         {
+            Draw(spriteBatch, gameTime, hasMap, hasCompass, topRight);
+        }
+
+        /// <param name="panelTopRight">Where to put the panel's top-right corner this frame.</param>
+        public void Draw(SpriteBatch spriteBatch, GameTime gameTime, bool hasMap, bool hasCompass, Point panelTopRight)
+        {
+            Rectangle panel = new Rectangle(panelTopRight.X - Size.X, panelTopRight.Y, Size.X, Size.Y);
+            Point origin = new Point(panel.X + Padding, panel.Y + Padding);
+
             spriteBatch.Draw(pixel, panel, PanelColor);
 
             foreach (RoomData room in dungeon.Rooms)
@@ -66,7 +74,7 @@ namespace _3902sprint0
                 bool visited = tracker.HasVisited(room.Id);
                 if (!hasMap && !visited) continue;
 
-                Rectangle r = CellRect(cell);
+                Rectangle r = CellRect(origin, cell);
                 spriteBatch.Draw(pixel, r, visited ? VisitedColor : UnvisitedColor);
 
                 foreach (var link in room.Links)
@@ -74,15 +82,15 @@ namespace _3902sprint0
             }
 
             if (hasCompass && targetRoomId != null && layout.TryGetCell(targetRoomId, out Point t))
-                DrawMarker(spriteBatch, CellRect(t), TreasureColor, 10);
+                DrawMarker(spriteBatch, CellRect(origin, t), TreasureColor, 10);
 
             // Blink the player's room so it stands out.
             bool on = (int)(gameTime.TotalGameTime.TotalSeconds * 4) % 2 == 0;
             if (on && tracker.CurrentRoomId != null && layout.TryGetCell(tracker.CurrentRoomId, out Point c))
-                DrawMarker(spriteBatch, CellRect(c), PlayerColor, 14);
+                DrawMarker(spriteBatch, CellRect(origin, c), PlayerColor, 14);
         }
 
-        private Rectangle CellRect(Point cell)
+        private static Rectangle CellRect(Point origin, Point cell)
         {
             return new Rectangle(
                 origin.X + cell.X * Pitch,

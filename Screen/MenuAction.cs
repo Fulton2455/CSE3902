@@ -28,6 +28,8 @@
         RebindMoveRight,
         RebindBomb,
         RebindPause,
+        RebindInventory,
+        RebindUseItem,
         RebindAttack,
         RebindSecondary,
         ResetKeybindings

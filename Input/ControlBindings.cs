@@ -41,8 +41,10 @@ namespace _3902sprint0
 
         // Gameplay controls.
         public Keys BombKey { get; set; } = Keys.B;
+        public Keys UseItemKey { get; set; } = Keys.Space;
+        public Keys InventoryKey { get; set; } = Keys.Tab;
 
-        // Inventory slots 1-8.
+        // Jump the inventory screen's cursor to slots 1-8.
         public Keys[] ItemSlotKeys { get; } =
         {
             Keys.D1, Keys.D2, Keys.D3, Keys.D4,
@@ -82,6 +84,8 @@ namespace _3902sprint0
             StoneTerrainKey = Keys.T;
 
             BombKey = Keys.B;
+            UseItemKey = Keys.Space;
+            InventoryKey = Keys.Tab;
 
             Keys[] defaultItemKeys =
             {

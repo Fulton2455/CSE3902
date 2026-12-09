@@ -9,6 +9,7 @@
         Paused,
         Death,
         Victory,
-        Keybindings
+        Keybindings,
+        Inventory
     }
 }

@@ -7,9 +7,18 @@ namespace _3902sprint0
     // Manages the player's items, equipment, and collectible keys.
     public class Inventory : IKeyHolder
     {
-        private const int MaxItems = 8;
+        public const int MaxItems = 8;
 
         public List<IItem> Items = new List<IItem>();
+
+        // Slot of the item the use-item key activates, chosen on the inventory screen.
+        // -1 until the first item is collected.
+        public int SelectedIndex { get; private set; } = -1;
+
+        public IItem SelectedItem =>
+            SelectedIndex >= 0 && SelectedIndex < Items.Count
+                ? Items[SelectedIndex]
+                : null;
 
         public bool HaveCompass = false;
         public bool HaveMap = false;
@@ -33,12 +42,30 @@ namespace _3902sprint0
 
             Items.Add(item);
 
+            // The first item collected is selected so the use-item key works right away.
+            if (SelectedItem == null)
+            {
+                SelectedIndex = Items.Count - 1;
+            }
+
             // Only equip the sword after it has been added successfully.
             if (item is MagicSword)
             {
                 CurrentSword = item;
             }
 
+            return true;
+        }
+
+        // Selects the item in the given slot. Empty or out-of-range slots are ignored.
+        public bool Select(int slot)
+        {
+            if (slot < 0 || slot >= Items.Count)
+            {
+                return false;
+            }
+
+            SelectedIndex = slot;
             return true;
         }
 
@@ -81,6 +108,12 @@ namespace _3902sprint0
         {
             return keys.TryGetValue(lockType, out int count)
                 && count > 0;
+        }
+
+        public int KeyCount(LockType lockType)
+        {
+            keys.TryGetValue(lockType, out int count);
+            return count;
         }
 
         public void ConsumeKey(LockType lockType)

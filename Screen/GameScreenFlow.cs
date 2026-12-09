@@ -87,6 +87,19 @@ namespace _3902sprint0
             }
         }
 
+        // Opens the inventory screen from gameplay, or closes it back to gameplay.
+        public void ToggleInventory()
+        {
+            if (Current == GameScreenState.Playing)
+            {
+                Current = GameScreenState.Inventory;
+            }
+            else if (Current == GameScreenState.Inventory)
+            {
+                Current = GameScreenState.Playing;
+            }
+        }
+
         public void ShowDeathScreen()
         {
             ShowEndScreen(GameScreenState.Death);

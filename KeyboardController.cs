@@ -4,7 +4,7 @@ namespace _3902sprint0
 {
 
     /// <summary>
-    /// Controller class that handles keyboard input for player movement and actions. It implements the IController interface and provides methods to update the player's direction based on keyboard input, check for quit and die actions.
+    /// Controller class that handles keyboard input for player movement and actions. It implements the IController interface and provides methods to update the player's direction based on keyboard input and check the quit, die, revive, bomb and use-item keys.
     /// Which keys trigger each action comes from ControlBindings, so they can be changed at runtime.
     /// </summary>
     public class KeyboardController : IController
@@ -52,22 +52,15 @@ namespace _3902sprint0
             return "null";
         }
 
-        // returns the 0-based inventory slot whose key was just pressed this frame, or -1 if none
-        public int items()
+        // true on the frame the use-item key is pressed; it uses the item selected on the inventory screen
+        public bool UseItemPressed()
         {
-            for (int slot = 0; slot < bindings.ItemSlotKeys.Length; slot++)
-            {
-                Keys key = bindings.ItemSlotKeys[slot];
-                if (currentState.IsKeyDown(key) && previousState.IsKeyUp(key))
-                    return slot;
-            }
-
-            return -1;
+            return WasPressed(bindings.UseItemKey);
         }
+
         public bool Bomb()
         {
-            return currentState.IsKeyDown(Keys.B) &&
-                   previousState.IsKeyUp(Keys.B);
+            return WasPressed(bindings.BombKey);
         }
 
         /// <summary>
@@ -99,6 +92,12 @@ namespace _3902sprint0
         private bool IsEitherDown(Keys primary, Keys alternate)
         {
             return currentState.IsKeyDown(primary) || currentState.IsKeyDown(alternate);
+        }
+
+        // true only on the first frame the key is held
+        private bool WasPressed(Keys key)
+        {
+            return currentState.IsKeyDown(key) && previousState.IsKeyUp(key);
         }
     }
 

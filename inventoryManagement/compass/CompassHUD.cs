@@ -6,6 +6,9 @@ namespace _3902sprint0
 {
     internal class CompassHUD
     {
+        // The part of the compass texture that holds the compass itself.
+        public static readonly Rectangle IconSource = new Rectangle(48, 37, 660, 682);
+
         private SpriteFont font;
         private Texture2D texture;
 
@@ -18,7 +21,7 @@ namespace _3902sprint0
         public void Draw(SpriteBatch spriteBatch, RoomSide? direction)
         {
             spriteBatch.Draw(texture, new Rectangle(15, 256, 63, 64),
-         new Rectangle(48, 37, 660, 682), Color.White);
+         IconSource, Color.White);
 
             if (direction == null) return;
 

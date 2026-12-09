@@ -25,7 +25,6 @@ namespace _3902sprint0
         private static readonly Vector2 StartChestPosition = new Vector2(600, 300);
         private static readonly Vector2 EffectMessageOffset = new Vector2(0, 90);
 
-        private readonly GraphicsDevice graphicsDevice;
         private readonly DebugOverlay debugOverlay;
         private readonly LevelProgression levelProgression;
 
@@ -33,6 +32,7 @@ namespace _3902sprint0
 
         private readonly Inventory inventory;
         private readonly InventoryHUD inventoryHUD;
+        private readonly InventoryScreen inventoryScreen;
         private readonly HealthHUD healthHUD;
         private readonly LevelHUD levelHUD;
         private readonly CurrentSwordHUD currentSwordHUD;
@@ -90,7 +90,6 @@ namespace _3902sprint0
         AchievementManager achievements,
         ControlBindings controls)
         {
-            this.graphicsDevice = graphicsDevice;
             this.achievements = achievements;
 
             debugOverlay = new DebugOverlay(graphicsDevice);
@@ -110,7 +109,7 @@ namespace _3902sprint0
 
             // Inventory and item systems
             inventory = new Inventory();
-            inventoryHUD = new InventoryHUD(graphicsDevice);
+            inventoryHUD = new InventoryHUD(inventory, assets.WhitePixel, assets.GameFont);
             healthHUD = new HealthHUD(assets.HeartTexture);
 
             fireballs = new fireballManager(
@@ -206,6 +205,13 @@ namespace _3902sprint0
                 controls);
 
             Player.InitializeSprite(assets.KnightTexture);
+
+            // Inventory screen, opened with the inventory key.
+            inventoryScreen = new InventoryScreen(
+                inventory,
+                controls,
+                new InventoryScreenRenderer(inventory, Player, controls, assets, roomTextures.SmallKey));
+
             rupees = new RupeeManager(assets.RupeeTexture, roomBounds);
             rupees.SetPlayer(Player);
             chests.SetPlayer(Player);
@@ -292,6 +298,7 @@ namespace _3902sprint0
             chests.Update(gameTime);
 
             Player.Update(gameTime);
+            inventoryHUD.Update(gameTime);
 
             roomManager.Update();
             npcManager.Update(gameTime);
@@ -340,11 +347,7 @@ namespace _3902sprint0
             bombManager.Draw(spriteBatch);
 
             // HUD
-            inventoryHUD.Draw(
-                spriteBatch,
-                graphicsDevice,
-                inventory,
-                gameTime);
+            inventoryHUD.Draw(spriteBatch);
 
             healthHUD.Draw(spriteBatch, Player);
             bombHUD.Draw(spriteBatch);
@@ -362,10 +365,7 @@ namespace _3902sprint0
             if (Player.HasCompass)
                 compassHUD.Draw(spriteBatch, compassDirection);
 
-            MapHUD activeMap = levelProgression.CurrentLevel >= 2
-                ? level2MapHUD
-                : level1MapHUD;
-            activeMap.Draw(spriteBatch, gameTime, Player.HasMap, Player.HasCompass);
+            ActiveMap.Draw(spriteBatch, gameTime, Player.HasMap, Player.HasCompass);
 
             debugOverlay.Draw(
                 spriteBatch,
@@ -385,6 +385,27 @@ namespace _3902sprint0
             // Drawn last so enemies, the player and the HUD all appear beneath it.
             confirmationWindow.Draw(spriteBatch);
         }
+
+        // Inventory screen. Game1 calls these instead of Update while the
+        // screen manager is in the Inventory state, so gameplay stays frozen.
+        public void OpenInventory()
+        {
+            inventoryScreen.Open();
+        }
+
+        public void UpdateInventory(GameTime gameTime)
+        {
+            inventoryScreen.Update(gameTime);
+        }
+
+        public void DrawInventory(SpriteBatch spriteBatch, GameTime gameTime)
+        {
+            inventoryScreen.Draw(spriteBatch, gameTime, ActiveMap, levelProgression.CurrentLevel);
+        }
+
+        private MapHUD ActiveMap => levelProgression.CurrentLevel >= 2
+            ? level2MapHUD
+            : level1MapHUD;
 
         private void OnRoomCreated(RoomInstance instance)
         {

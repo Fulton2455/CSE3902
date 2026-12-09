@@ -24,6 +24,9 @@ namespace _3902sprint0
         public bool IsPlaying =>
             flow.Current == GameScreenState.Playing;
 
+        public bool IsInventoryOpen =>
+            flow.Current == GameScreenState.Inventory;
+
         public bool IsWorldVisible =>
             !(GameMenus.TryGet(flow.Current, out MenuDefinition menu)
             && menu.HasOpaqueBackground);
@@ -63,9 +66,24 @@ namespace _3902sprint0
                 return;
             }
 
+            // The pause key backs out of the inventory instead of pausing on top of it.
             if (input.PausePressed)
             {
-                flow.TogglePause();
+                if (IsInventoryOpen)
+                {
+                    flow.ToggleInventory();
+                }
+                else
+                {
+                    flow.TogglePause();
+                }
+
+                return;
+            }
+
+            if (input.InventoryPressed)
+            {
+                flow.ToggleInventory();
                 return;
             }
 

@@ -35,6 +35,8 @@ namespace _3902sprint0
                 case MenuAction.RebindMoveRight:
                 case MenuAction.RebindBomb:
                 case MenuAction.RebindPause:
+                case MenuAction.RebindInventory:
+                case MenuAction.RebindUseItem:
                 case MenuAction.RebindAttack:
                 case MenuAction.RebindSecondary:
                     BeginRebinding(action);
@@ -152,6 +154,14 @@ namespace _3902sprint0
                 case MenuAction.RebindPause:
                     controls.PauseKey = key;
                     break;
+
+                case MenuAction.RebindInventory:
+                    controls.InventoryKey = key;
+                    break;
+
+                case MenuAction.RebindUseItem:
+                    controls.UseItemKey = key;
+                    break;
             }
         }
 
@@ -184,6 +194,14 @@ namespace _3902sprint0
 
             if (ActiveAction != MenuAction.RebindPause &&
                 key == controls.PauseKey)
+                return true;
+
+            if (ActiveAction != MenuAction.RebindInventory &&
+                key == controls.InventoryKey)
+                return true;
+
+            if (ActiveAction != MenuAction.RebindUseItem &&
+                key == controls.UseItemKey)
                 return true;
 
             // Reserve existing debug and inventory keys.
