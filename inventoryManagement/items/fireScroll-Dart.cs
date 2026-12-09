@@ -7,7 +7,7 @@ namespace _3902sprint0
     {
         private const int ManaCost = 8;
         private const float Cooldown = 2f;
-        private const int FireballType = 2;
+        private const ProjectileType FireballType = ProjectileType.Fireball2;
 
         public FireScrollDart(
             Texture2D texture,

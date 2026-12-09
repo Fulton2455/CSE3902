@@ -11,7 +11,7 @@ namespace _3902sprint0
         protected float cooldownDuration;
 
         protected int manaCost;
-        protected int fireballType;
+        protected ProjectileType fireballType;
 
         protected fireballManager fireballManager;
 
@@ -24,7 +24,7 @@ namespace _3902sprint0
             Texture2D texture,
             fireballManager fireballManager,
             int manaCost,
-            int fireballType,
+            ProjectileType fireballType,
             float cooldown,
             string name)
         {
@@ -54,7 +54,7 @@ namespace _3902sprint0
             );
 
             fireballManager.Create(
-                ProjectileType.Fireball,
+                fireballType,
                 playerCenter,
                 player.AimDirection,
                 false
