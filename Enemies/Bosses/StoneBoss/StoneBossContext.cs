@@ -111,7 +111,7 @@ namespace _3902sprint0
             if (direction == Vector2.Zero)
                 direction = toTarget;
 
-            fireballs.createFireball(fireballType, muzzle, direction, hostileToPlayer);
+            fireballs.Create(ProjectileType.Fireball2, muzzle, direction, hostileToPlayer);
         }
 
         public void FireInDirection(int fireballType, Vector2 direction, bool hostileToPlayer)
@@ -121,7 +121,7 @@ namespace _3902sprint0
 
             direction.Normalize();
             Vector2 muzzle = Boss.Position + direction * MuzzleDistance;
-            fireballs.createFireball(fireballType, muzzle, direction, hostileToPlayer);
+            fireballs.Create(ProjectileType.Fireball2, muzzle, direction, hostileToPlayer);
         }
 
         private bool DetectIncomingProjectile()
