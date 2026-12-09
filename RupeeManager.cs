@@ -1,7 +1,5 @@
 ﻿using System.Collections.Generic;
 using _3902sprint0.Environment;
-using Microsoft.Xna.Framework;
-using Microsoft.Xna.Framework.Graphics;
 
 namespace _3902sprint0
 {

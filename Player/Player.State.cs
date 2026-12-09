@@ -1,6 +1,3 @@
-using Microsoft.Xna.Framework;
-using _3902sprint0.Environment;
-
 namespace _3902sprint0
 {
     // State: stats, timers and read-only queries.

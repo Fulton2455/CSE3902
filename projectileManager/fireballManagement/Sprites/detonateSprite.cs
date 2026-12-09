@@ -1,7 +1,4 @@
-﻿
-using System;
-
-namespace _3902sprint0
+﻿namespace _3902sprint0
 {
     public class detonateSprite : ISprite
     {

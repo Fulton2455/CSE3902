@@ -1,9 +1,7 @@
 using System;
 using System.IO;
 using System.Linq;
-using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Content;
-using Microsoft.Xna.Framework.Graphics;
 using _3902sprint0.Environment;
 using _3902sprint0.Environment.Rooms;
 using _3902sprint0.Environment.Tiles;

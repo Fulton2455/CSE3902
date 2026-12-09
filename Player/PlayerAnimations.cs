@@ -1,8 +1,6 @@
 // Connor Fulton
 using System;
 using System.Collections.Generic;
-using Microsoft.Xna.Framework;
-using Microsoft.Xna.Framework.Graphics;
 using State = _3902sprint0.PlayerSprite.AnimationState;
 
 namespace _3902sprint0

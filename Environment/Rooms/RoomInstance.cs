@@ -1,6 +1,5 @@
 // Connor Fulton
 using System.Collections.Generic;
-using Microsoft.Xna.Framework;
 using _3902sprint0.Environment.Doors;
 using _3902sprint0.Environment.Pickups;
 

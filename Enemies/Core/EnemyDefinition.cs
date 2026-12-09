@@ -1,6 +1,4 @@
 // Connor Fulton
-using Microsoft.Xna.Framework.Graphics;
-
 namespace _3902sprint0
 {
     public sealed class EnemyDefinition

@@ -1,6 +1,4 @@
-﻿using Microsoft.Xna.Framework;
-
-namespace _3902sprint0
+﻿namespace _3902sprint0
 {
     public interface IEnemyAI
     {

@@ -1,6 +1,3 @@
-using Microsoft.Xna.Framework;
-using Microsoft.Xna.Framework.Input;
-
 namespace _3902sprint0
 {
     

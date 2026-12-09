@@ -1,6 +1,5 @@
 ﻿
 using _3902sprint0.Environment;
-using _3902sprint0.Environment.Tiles;
 namespace _3902sprint0
 {
     public class GroundEnemyTileInteraction : IEnemyTileInteraction

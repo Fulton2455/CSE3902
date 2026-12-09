@@ -1,7 +1,4 @@
-﻿using Microsoft.Xna.Framework;
-using Microsoft.Xna.Framework.Graphics;
-
-namespace _3902sprint0
+﻿namespace _3902sprint0
 {
     internal class BoomerangItem : IItem
     {

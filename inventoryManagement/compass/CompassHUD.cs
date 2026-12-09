@@ -1,6 +1,4 @@
 ﻿using _3902sprint0.Environment.Rooms;
-using Microsoft.Xna.Framework;
-using Microsoft.Xna.Framework.Graphics;
 
 namespace _3902sprint0
 {

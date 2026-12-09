@@ -1,7 +1,6 @@
 // Erik Zhang
 using System.Collections.Generic;
 using System.Linq;
-using Microsoft.Xna.Framework;
 
 namespace _3902sprint0.Environment.Rooms
 {

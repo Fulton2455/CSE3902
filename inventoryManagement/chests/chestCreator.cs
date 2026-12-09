@@ -1,5 +1,4 @@
 ﻿using _3902sprint0.Environment;
-using Microsoft.Xna.Framework;
 using System;
 
 namespace _3902sprint0

@@ -1,5 +1,3 @@
-using Microsoft.Xna.Framework;
-
 namespace _3902sprint0
 {
     internal class InvisibleEffect : ICardEffect

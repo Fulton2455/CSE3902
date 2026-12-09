@@ -1,7 +1,3 @@
-
-using Microsoft.Xna.Framework;
-using Microsoft.Xna.Framework.Graphics;
-
 namespace _3902sprint0
 {
     // Coordinates menu input, rendering and screen transitions.

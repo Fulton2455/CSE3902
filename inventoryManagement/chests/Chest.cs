@@ -1,8 +1,4 @@
-﻿
-using Microsoft.Xna.Framework;
-using Microsoft.Xna.Framework.Graphics;
-
-namespace _3902sprint0
+﻿namespace _3902sprint0
 {
     // Handles chest interaction, item rewards, and chest state.
     public class Chest

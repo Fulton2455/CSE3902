@@ -1,6 +1,4 @@
 // Connor Fulton
-using Microsoft.Xna.Framework.Input;
-
 namespace _3902sprint0
 {
     // Mouse buttons that can be bound to an action.

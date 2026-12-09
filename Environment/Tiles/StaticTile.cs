@@ -1,8 +1,5 @@
 // Connor Fulton
 
-using Microsoft.Xna.Framework;
-using Microsoft.Xna.Framework.Graphics;
-
 namespace _3902sprint0.Environment.Tiles
 {
     public class StaticTile : Tile

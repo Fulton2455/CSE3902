@@ -1,6 +1,4 @@
 // Connor Fulton
-using Microsoft.Xna.Framework;
-
 namespace _3902sprint0.Environment.Doors
 {
     //The door pictures on doors.png.

@@ -1,8 +1,4 @@
-using _3902sprint0.Environment;
-using Microsoft.Xna.Framework;
-using Microsoft.Xna.Framework.Graphics;
 using System;
-using System.Collections.Generic;
 
 namespace _3902sprint0
 {

@@ -1,6 +1,3 @@
-
-using Microsoft.Xna.Framework;
-
 namespace _3902sprint0
 {
     // Defines shared menu drawing and interaction positions.

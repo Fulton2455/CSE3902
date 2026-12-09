@@ -1,6 +1,4 @@
 // Erik Zhang
-using Microsoft.Xna.Framework;
-using Microsoft.Xna.Framework.Graphics;
 using _3902sprint0.Environment.Rooms;
 
 namespace _3902sprint0

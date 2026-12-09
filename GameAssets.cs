@@ -1,7 +1,5 @@
 // Connor Fulton
-using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Content;
-using Microsoft.Xna.Framework.Graphics;
 
 namespace _3902sprint0
 {

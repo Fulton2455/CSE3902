@@ -1,7 +1,4 @@
 // Connor Fulton
-using Microsoft.Xna.Framework;
-using Microsoft.Xna.Framework.Graphics;
-
 namespace _3902sprint0
 {
     // Anything the projectile manager can launch, update, draw and clean up.

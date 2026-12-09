@@ -1,7 +1,4 @@
-﻿
-using Microsoft.Xna.Framework.Input;
-
-namespace _3902sprint0
+﻿namespace _3902sprint0
 {
     // Handles runtime keyboard and mouse rebinding.
     public class KeybindingsController

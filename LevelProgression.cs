@@ -1,5 +1,4 @@
 // Connor Fulton
-using Microsoft.Xna.Framework;
 using _3902sprint0.Environment.Tiles;
 
 namespace _3902sprint0

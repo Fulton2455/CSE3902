@@ -3,8 +3,6 @@ using _3902sprint0.Environment.Doors;
 using _3902sprint0.Environment.Pickups;
 using System;
 using System.Collections.Generic;
-using Microsoft.Xna.Framework;
-using Microsoft.Xna.Framework.Graphics;
 
 namespace _3902sprint0.Environment.Rooms
 {

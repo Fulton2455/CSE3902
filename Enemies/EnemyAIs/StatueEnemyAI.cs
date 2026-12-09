@@ -1,6 +1,4 @@
-﻿using Microsoft.Xna.Framework;
-
-namespace _3902sprint0
+﻿namespace _3902sprint0
 {
     /// <summary>
     /// AI for the four statues in the stone boss room. Does nothing while dormant, plays a short

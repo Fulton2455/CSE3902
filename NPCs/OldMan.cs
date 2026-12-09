@@ -1,7 +1,4 @@
-﻿using Microsoft.Xna.Framework;
-using Microsoft.Xna.Framework.Graphics;
-
-namespace _3902sprint0.NPCs
+﻿namespace _3902sprint0.NPCs
 {
     /// <summary>A stationary shopkeeper who sells inventory items for the player's rupees.</summary>
     public sealed class OldMan

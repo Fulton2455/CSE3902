@@ -1,7 +1,4 @@
 // Connor Fulton
-using Microsoft.Xna.Framework;
-using Microsoft.Xna.Framework.Graphics;
-using Microsoft.Xna.Framework.Input;
 using _3902sprint0.Environment;
 
 namespace _3902sprint0

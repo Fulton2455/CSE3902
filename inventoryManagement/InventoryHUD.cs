@@ -1,10 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-namespace _3902sprint0
+﻿namespace _3902sprint0
 {
     // Draws the ITEM box beside the SWORD box, like the item and sword boxes in
     // Zelda's HUD. It shows the item chosen on the inventory screen, which the

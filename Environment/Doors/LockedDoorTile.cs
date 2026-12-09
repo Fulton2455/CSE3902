@@ -1,7 +1,4 @@
 // Connor Fulton
-using Microsoft.Xna.Framework;
-using Microsoft.Xna.Framework.Graphics;
-
 namespace _3902sprint0.Environment.Doors
 {
     // A door that stays solid until unlocked with the matching key type.

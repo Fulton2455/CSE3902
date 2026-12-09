@@ -1,8 +1,4 @@
-﻿using Microsoft.Xna.Framework.Input;
-
-
-
-namespace _3902sprint0 {
+﻿namespace _3902sprint0 {
     /// <summary>
     /// Controller class that handles mouse input for aiming and actions. It implements the IController interface and provides methods to update the player's aim direction based on mouse position and check for attack (left click by default) actions.
     /// Which physical buttons count as "attack" and "secondary" comes from ControlBindings.

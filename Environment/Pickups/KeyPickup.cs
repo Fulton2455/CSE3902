@@ -1,6 +1,3 @@
-using Microsoft.Xna.Framework;
-using Microsoft.Xna.Framework.Graphics;
-
 namespace _3902sprint0.Environment.Pickups
 {
     // key lying on the floor. Picked up by touching it.

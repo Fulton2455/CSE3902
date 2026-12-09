@@ -1,6 +1,5 @@
 ﻿
 using System;
-using Microsoft.Xna.Framework;
 
 namespace _3902sprint0
 {

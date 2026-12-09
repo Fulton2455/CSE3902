@@ -1,7 +1,4 @@
 ﻿// Connor Fulton
-using Microsoft.Xna.Framework;
-using Microsoft.Xna.Framework.Graphics;
-
 namespace _3902sprint0
 {
     // Draws the player and plays the animation clip for the current state and facing.

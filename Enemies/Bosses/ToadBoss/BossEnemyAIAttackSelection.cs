@@ -1,6 +1,3 @@
-using Microsoft.Xna.Framework;
-using System;
-
 namespace _3902sprint0
 {
     public partial class BossEnemyAI

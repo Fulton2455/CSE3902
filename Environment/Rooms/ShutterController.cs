@@ -1,7 +1,6 @@
 // Connor Fulton
 using _3902sprint0.Environment.Doors;
 using System;
-using Microsoft.Xna.Framework;
 
 namespace _3902sprint0.Environment.Rooms
 {

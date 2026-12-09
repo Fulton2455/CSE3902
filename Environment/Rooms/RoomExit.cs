@@ -1,6 +1,4 @@
 // Connor Fulton
-using Microsoft.Xna.Framework;
-
 namespace _3902sprint0.Environment.Rooms
 {
     //A door the player can walk through to reach another room.

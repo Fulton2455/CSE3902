@@ -1,7 +1,4 @@
 ﻿using System.Collections.Generic;
-using Microsoft.Xna.Framework;
-using Microsoft.Xna.Framework.Graphics;
-using Microsoft.Xna.Framework.Input;
 using _3902sprint0.Environment.Rooms;
 
 namespace _3902sprint0.NeutralProjectiles

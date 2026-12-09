@@ -1,7 +1,5 @@
 // Connor Fulton
 using System;
-using Microsoft.Xna.Framework;
-using Microsoft.Xna.Framework.Graphics;
 
 namespace _3902sprint0.Environment.Pickups
 {
