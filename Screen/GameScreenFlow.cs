@@ -1,13 +1,16 @@
+
 namespace _3902sprint0
 {
-    
-    // Owns which screen is showing and the rules for moving between screens.
+    // Manages screen transitions.
     public class GameScreenFlow
     {
         private readonly IGameSession session;
-        private GameScreenState screenBeforeSettings = GameScreenState.Start;
 
-        public GameScreenState Current { get; private set; } = GameScreenState.Start;
+        private GameScreenState screenBeforeSettings =
+            GameScreenState.Start;
+
+        public GameScreenState Current { get; private set; }
+            = GameScreenState.Start;
 
         public GameScreenFlow(IGameSession session)
         {
@@ -29,9 +32,15 @@ namespace _3902sprint0
                     break;
 
                 case MenuAction.OpenSettings:
-                    // Settings can be opened from the start or pause menu; Back returns to whichever it was.
                     screenBeforeSettings = Current;
                     Current = GameScreenState.Settings;
+                    break;
+
+                case MenuAction.OpenKeybindings:
+                    if (Current == GameScreenState.Settings)
+                    {
+                        Current = GameScreenState.Keybindings;
+                    }
                     break;
 
                 case MenuAction.OpenAchievements:
@@ -40,7 +49,7 @@ namespace _3902sprint0
                     break;
 
                 case MenuAction.Back:
-                    Current = screenBeforeSettings;
+                    ReturnToPreviousScreen();
                     break;
 
                 case MenuAction.MainMenu:
@@ -53,30 +62,47 @@ namespace _3902sprint0
             }
         }
 
-        /// <summary>Pauses while playing and resumes while paused; does nothing on other screens.</summary>
+        // Keybindings returns to Settings instead of the main menu.
+        private void ReturnToPreviousScreen()
+        {
+            if (Current == GameScreenState.Keybindings)
+            {
+                Current = GameScreenState.Settings;
+            }
+            else
+            {
+                Current = screenBeforeSettings;
+            }
+        }
+
         public void TogglePause()
         {
             if (Current == GameScreenState.Playing)
+            {
                 Current = GameScreenState.Paused;
+            }
             else if (Current == GameScreenState.Paused)
+            {
                 Current = GameScreenState.Playing;
+            }
         }
+
         public void ShowDeathScreen()
         {
             ShowEndScreen(GameScreenState.Death);
         }
 
-        /// <summary>Shows the victory screen if the player was playing.</summary>
         public void ShowVictoryScreen()
         {
             ShowEndScreen(GameScreenState.Victory);
         }
 
-        // End-of-run screens only replace the playing screen; they never interrupt a menu.
         private void ShowEndScreen(GameScreenState endScreen)
         {
             if (Current == GameScreenState.Playing)
+            {
                 Current = endScreen;
+            }
         }
     }
 }

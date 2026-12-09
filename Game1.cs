@@ -138,7 +138,8 @@ namespace _3902sprint0
                 GraphicsDevice,
                 Content,
                 assets,
-                achievements);
+                achievements,
+                controls);
 
             currentPlayer = world.Player;
         }

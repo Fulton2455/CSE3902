@@ -84,10 +84,11 @@ namespace _3902sprint0
             roomManager.Current.Data.Id == StartRoomId;
 
         public GameWorld(
-            GraphicsDevice graphicsDevice,
-            ContentManager content,
-            GameAssets assets,
-            AchievementManager achievements)
+        GraphicsDevice graphicsDevice,
+        ContentManager content,
+        GameAssets assets,
+        AchievementManager achievements,
+        ControlBindings controls)
         {
             this.graphicsDevice = graphicsDevice;
             this.achievements = achievements;
@@ -192,13 +193,17 @@ namespace _3902sprint0
                 startRoom,
                 roomBounds);
 
+            chests.SetMouseController(
+                new Mousecontroller(controls));
+
             // Player
             Player = new Player(
                 PlayerSpawnPosition,
                 inventory,
                 inventoryHUD,
                 fireballs,
-                chests);
+                chests,
+                controls);
 
             Player.InitializeSprite(assets.KnightTexture);
             rupees = new RupeeManager(assets.RupeeTexture, roomBounds);

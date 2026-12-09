@@ -24,25 +24,39 @@ namespace _3902sprint0
         private readonly PlayerItems items;
         private readonly SwitchTerrain terrainHandler;
 
-        public Player(Vector2 startingLocation, Inventory inventory, InventoryHUD inventoryHUD, fireballManager fireballManager, ChestManager chestManager)
+
+        public Player(
+            Vector2 startingLocation,
+            Inventory inventory,
+            InventoryHUD inventoryHUD,
+            fireballManager fireballManager,
+            ChestManager chestManager,
+            ControlBindings controls)
         {
             Location = startingLocation;
+
             PlayerSprite1 = new PlayerSprite();
-            Keyboard = new KeyboardController();
-            Mouse = new Mousecontroller();
+
+            // Use the shared control bindings from Game1.
+            Keyboard = new KeyboardController(controls);
+            Mouse = new Mousecontroller(controls);
+
             this.inventory = inventory;
             this.inventoryHUD = inventoryHUD;
             this.fireballManager = fireballManager;
             this.chestManager = chestManager;
+
             movement = new PlayerMovement(this);
             combat = new PlayerCombat(this);
             items = new PlayerItems(this);
             terrainHandler = new SwitchTerrain(this);
+
             Health = playerMaxHealth;
 
             Terrain = new terrain();
             Terrain.currentState = terrain.terrainState.Stone;
         }
+
 
         public void SetEnemyManager(EnemyManager enemyManager)
         {

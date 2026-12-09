@@ -8,6 +8,7 @@
         Playing,
         Paused,
         Death,
-        Victory
+        Victory,
+        Keybindings
     }
 }
