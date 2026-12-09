@@ -18,7 +18,7 @@ namespace _3902sprint0.Environment
             this.bounds = roomBounds;
         }
 
-        public void Draw(SpriteBatch spriteBatch, terrain.terrainState state)
+        public void Draw(SpriteBatch spriteBatch, Terrain.terrainState state)
         {
             int column = ColumnFor(state);
             int cols = bounds.Width / CellSize;
@@ -44,12 +44,12 @@ namespace _3902sprint0.Environment
             }
         }
 
-        private static int ColumnFor(terrain.terrainState state)
+        private static int ColumnFor(Terrain.terrainState state)
         {
             switch (state)
             {
-                case terrain.terrainState.Ice: return 1;
-                case terrain.terrainState.Swamp: return 2;
+                case Terrain.terrainState.Ice: return 1;
+                case Terrain.terrainState.Swamp: return 2;
                 default: return 0; // Stone
             }
         }

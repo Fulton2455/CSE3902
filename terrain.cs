@@ -1,6 +1,6 @@
 ﻿namespace _3902sprint0
 {
-    public class terrain
+    public class Terrain
     {
         public float Acceleration;
         public Color terrainColor;

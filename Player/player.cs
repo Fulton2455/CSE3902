@@ -14,7 +14,7 @@ namespace _3902sprint0
         internal EnemyManager enemyManager;
         internal Room currentRoom;
         internal PlayerSprite PlayerSprite1;
-        public terrain Terrain;
+        public Terrain Terrain;
         private BombManager bombManager;
 
         private readonly PlayerMovement movement;
@@ -48,8 +48,8 @@ namespace _3902sprint0
 
             Health = playerMaxHealth;
 
-            Terrain = new terrain();
-            Terrain.currentState = terrain.terrainState.Stone;
+            Terrain = new Terrain();
+            Terrain.currentState = Terrain.terrainState.Stone;
         }
         public void ResetDamage() { damage = DefaultDamage; }
 

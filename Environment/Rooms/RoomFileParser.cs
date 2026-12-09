@@ -41,7 +41,7 @@ namespace _3902sprint0.Environment.Rooms
 
             var links = new Dictionary<RoomSide, string>();
             var enemies = new List<EnemyType>();
-            terrain.terrainState? roomTerrain = ParseHeader(id, header, links, enemies);
+            Terrain.terrainState? roomTerrain = ParseHeader(id, header, links, enemies);
 
             var keys = new List<KeySpawn>();
             Point? spawn = null;
@@ -52,10 +52,10 @@ namespace _3902sprint0.Environment.Rooms
             return new RoomData(id, rows, links, enemies, doors, keys, spawn, relic, roomTerrain);
         }
 
-        private static terrain.terrainState? ParseHeader(string id, List<KeyValuePair<string, string>> header,
+        private static Terrain.terrainState? ParseHeader(string id, List<KeyValuePair<string, string>> header,
             Dictionary<RoomSide, string> links, List<EnemyType> enemies)
         {
-            terrain.terrainState? roomTerrain = null;
+            Terrain.terrainState? roomTerrain = null;
             foreach (var pair in header)
             {
                 if (pair.Key == "enemies")
@@ -69,7 +69,7 @@ namespace _3902sprint0.Environment.Rooms
                 }
                 else if (pair.Key == "terrain")
                 {
-                    if (!Enum.TryParse(pair.Value, true, out terrain.terrainState parsed))
+                    if (!Enum.TryParse(pair.Value, true, out Terrain.terrainState parsed))
                         throw Error(id, $"unknown terrain '{pair.Value}' (use stone, ice or swamp)");
                     roomTerrain = parsed;
                 }

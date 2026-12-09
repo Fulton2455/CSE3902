@@ -45,14 +45,14 @@ namespace _3902sprint0.Environment.Rooms
         public Point? PlayerSpawn { get; }
         public Point? RelicCell { get; }
         //Terrain applied when the player enters this room; null keeps the current terrain.
-        public terrain.terrainState? Terrain { get; }
+        public Terrain.terrainState? Terrain { get; }
 
         public int Columns => Rows.Count == 0 ? 0 : Rows[0].Length;
 
         public RoomData(string id, IReadOnlyList<string> rows,
             IReadOnlyDictionary<RoomSide, string> links, IReadOnlyList<EnemyType> enemies,
             IReadOnlyList<DoorRun> doors, IReadOnlyList<KeySpawn> keySpawns, Point? playerSpawn, Point? relicCell,
-            terrain.terrainState? terrainState)
+            Terrain.terrainState? terrainState)
         {
             Id = id;
             Rows = rows;
