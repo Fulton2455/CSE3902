@@ -83,14 +83,14 @@ namespace _3902sprint0
             Achievements.Initialize(achievements);
 
             screens = new GameScreenManager(
-                this,
-                controls,
-                assets.GameFont,
-                assets.WhitePixel,
-                new Point(
-                    ScreenScaler.VirtualWidth,
-                    ScreenScaler.VirtualHeight),
-                achievements);
+            this,
+            controls,
+            assets.MenuFont,
+            assets.WhitePixel,
+            new Point(
+                ScreenScaler.VirtualWidth,
+                ScreenScaler.VirtualHeight),
+            achievements);
 
             base.LoadContent();
         }
