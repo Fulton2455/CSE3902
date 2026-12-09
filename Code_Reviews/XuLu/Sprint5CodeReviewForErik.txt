@@ -1,0 +1,34 @@
+﻿Author: Xu Lu  
+December 9, 2026  
+Sprint 5  
+InventoryScreen.cs, InventoryHUD.cs  
+Author of .cs Files: Erik Zhang  
+Number of Minutes Spent on Review: 30 mins
+
+**Readability Comments:**
+
+- Both classes have clear responsibilities. InventoryScreen handles the inventory screen animation and player input, while InventoryHUD displays the currently selected item during gameplay. This separation makes the inventory system easier to understand.
+
+- The method names in InventoryScreen, such as `MoveCursor`, `SelectNumberedSlot`, and `SelectClickedSlot`, clearly describe what each method does. Breaking the Update method into these smaller helper methods also improves readability.
+
+- Both classes use named constants instead of directly using magic numbers throughout the methods. Constants such as `SlideSeconds`, `BoxSize`, and `FlashSeconds` make it easier to adjust the inventory appearance and animation in the future.
+
+- The comments explain some of the more complicated logic, especially why the mouse position needs to be adjusted by SlideOffset and why the previously selected item is tracked in InventoryHUD.
+
+**Code Quality Comments:**
+
+- InventoryScreen uses ControlBindings instead of hardcoding the movement keys and inventory slot keys. This is a good design because the inventory controls can remain consistent with the keybindings selected by the player in the settings menu.
+
+- The MoveCursor method uses the selected index plus or minus a fixed step to navigate between items. However, moving right from the last column could move the selection to the first column of the next row. It may be better to check the current row and column before changing the selected index.
+
+- InventoryScreen allows the player to select items while the opening animation is still running. Although the mouse position is adjusted correctly using SlideOffset, disabling input until the animation finishes could prevent accidental item selection.
+
+- InventoryHUD uses a hardcoded LabelPosition to place the item box beside the sword box. If the position or size of CurrentSwordHUD changes in the future, the item box may no longer be aligned correctly. A shared HUD layout class could make these positions easier to maintain.
+
+- InventoryHUD directly handles both cooldown feedback and rendering. This is reasonable for the current size of the class, but if more visual effects are added in the future, the feedback logic could be separated into another class to maintain high cohesion.
+
+- The Draw method in InventoryHUD uses `ItemIcon.Draw` instead of implementing the item icon rendering again. This reduces duplicate code and helps maintain a consistent appearance across different inventory interfaces.
+
+- The flash timer can become negative after subtracting the elapsed game time. Although this does not currently cause a functional issue, using Math.Max to keep the timer at zero would make the timer state more consistent.
+
+Overall, both classes have good readability and relatively high cohesion. The new inventory system provides a more Zelda-like experience through a separate inventory screen, item selection, slide animation, and a dedicated item box. Most of the suggested improvements are minor, and neither class requires major refactoring at this point.
