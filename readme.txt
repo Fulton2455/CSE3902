@@ -88,7 +88,11 @@ HUDS have been updated to show the number of bombs and new health you have.
 
 #sprint 5
 achievments have been added to the game, they can be accessed by the main menu.
+
+settings have been added they can be used to adjust keybindings and volume.
 a relic has been added at the endo of the game that is the final goal of the player. picking it up displays a victory screen.
+
+menu style has been updated to be more visually appealing.
 
 Level 2 has been added with its own boss. the compass works on this level to pinpoint the boss room.
 the stone boss mimics your abilitys and can spawn statues.
