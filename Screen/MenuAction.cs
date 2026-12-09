@@ -10,6 +10,26 @@
         Restart,
         MainMenu,
         OpenAchievements,
-        Quit
+        Quit,
+
+        // Audio settings.
+        IncreaseMasterVolume,
+        DecreaseMasterVolume,
+        IncreaseSfxVolume,
+        DecreaseSfxVolume,
+        ToggleMute,
+        ResetAudioSettings,
+
+        // Keybinding settings.
+        OpenKeybindings,
+        RebindMoveUp,
+        RebindMoveDown,
+        RebindMoveLeft,
+        RebindMoveRight,
+        RebindBomb,
+        RebindPause,
+        RebindAttack,
+        RebindSecondary,
+        ResetKeybindings
     }
 }
