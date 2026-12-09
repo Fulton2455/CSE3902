@@ -14,7 +14,7 @@ namespace _3902sprint0.Environment.Rooms
 
         private void OnRoomEntered(RoomInstance instance)
         {
-            if (!(instance.Data.Terrain is terrain.terrainState state))
+            if (!(instance.Data.Terrain is Terrain.terrainState state))
                 return;
 
             player.Terrain.currentState = state;
