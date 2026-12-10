@@ -1,0 +1,95 @@
+﻿# Sprint 5 Final Report
+
+## 1. Sprint Overview
+
+During Sprint 5, our team focused on expanding the dungeon, improving existing gameplay systems, and adding features
+that help make the game feel more complete. Some of the major areas of work included the second floor of the dungeon,
+additional enemy and boss functionality, achievements, shop improvements, and updates to existing systems such as the
+minimap and compass.
+
+Overall, this sprint involved both adding new content and improving the systems developed in previous sprints. Rather 
+than building everything separately, much of the work involved connecting new features to the existing room, enemy, 
+inventory, and gameplay systems.
+
+## 2. Dungeon Expansion
+
+One of the accomplishments during Sprint 5 was expanding the dungeon with a second floor. This involved adding additional
+rooms, expanding the level layout, populating rooms with enemies, and creating the associated content files.
+
+We also added another shopkeeper near the boss room. This gives players another opportunity to purchase items before
+progressing into the boss encounter. The shop system supports different offers and purchase actions, allowing players
+to obtain useful items during their run.
+
+The minimap and compass were also improved to support the expanded dungeon. These features needed to continue working
+as the player moved between floors and explored the additional rooms. This helped make navigation more consistent
+throughout the game.
+
+## 3. Enemy and Boss Improvements
+
+The enemy system continued to receive improvements during this sprint. The project includes several types of enemy 
+behavior, along with separate systems for enemy movement, collision, animation, and management.
+
+The boss encounters were also improved, particularly the Stone Boss. Its AI and abilities were expanded to create
+a more challenging fight, with additional behavior and attacks. The boss system was also reorganized into smaller 
+components to separate responsibilities and make the code easier to maintain.
+
+## 4. Achievements and Gameplay Features
+
+Another major addition during Sprint 5 was the achievement system. The game can now track player accomplishments, 
+record achievement progress, and notify the player when an achievement is unlocked. Achievement data is also handled 
+through a storage system so that progress can be saved.
+
+The team continued improving other existing gameplay systems as well. The shop, inventory, projectiles, NPCs, and 
+user interface all contribute to how the player interacts with the game. Connecting these systems helped make the 
+different features work together rather than feeling like separate additions.
+
+## 5. Code Quality and Organization
+
+Code quality remained an important part of this sprint. As the project grew, some of the larger classes became difficult
+to maintain, so additional refactoring was done to separate responsibilities into smaller classes.
+
+The enemy system is one example of this. Its organization now separates areas such as core enemy functionality, AI,
+movement, rendering, management, and combat. The boss systems also use separate classes for different actions and abilities.
+
+Code reviews continued to help identify areas where readability and maintainability could be improved. This is 
+important as the project becomes larger because code that works correctly can still be difficult to understand or modify.
+
+## 6. What Went Well
+
+One thing that went well during Sprint 5 was the amount of functionality added while continuing to build on existing 
+systems. The second floor reused the room and dungeon structure already established in earlier sprints. The minimap and 
+compass were extended instead of being replaced with separate implementations, and the new shopkeeper used the existing
+shop functionality.
+
+The team also made progress on several different parts of the game, including dungeon content, enemies, bosses, 
+achievements, and interface features. This helped move the project closer to a more complete game experience.
+
+Another positive was the continued use of code reviews and refactoring. As more features were added, reviewing 
+existing code became increasingly important for finding problems that might not be obvious during normal gameplay.
+
+## 7. What Could Be Improved
+
+One area that could be improved is communication and coordination when making changes to shared systems. Many of the
+game’s features depend on one another, so changes to rooms, enemies, inventory, or player behavior can affect other 
+parts of the project. 
+
+Code organization is another area that needs continued attention. Some systems became difficult to navigate as they
+were split into additional files. Future refactoring should focus on making the overall folder structure clear and consistent.
+
+The team should also continue prioritizing integration testing. Testing individual features is useful, but it is equally 
+important to test how they interact. For example, the second floor, minimap, compass, enemies, shop, and inventory all need 
+to work together correctly during normal gameplay.
+
+
+## 8. Sprint Performance
+
+We did not keep detailed burndown records throughout Sprint 5, so we cannot provide exact numbers for how many tasks or 
+story points were completed on each day. However, the current project reflects substantial progress across several major systems.
+
+The team completed significant additions to the dungeon and continued improving existing functionality. There was also work 
+on refactoring and code reviews as the project became more complex. 
+
+## 9. Conclusion
+
+Overall, Sprint 5 was productive because the team expanded the dungeon, improved enemy and boss encounters, added 
+achievements, and continued developing existing gameplay systems. These changes helped bring the project closer to a complete game.

@@ -1,0 +1,40 @@
+﻿Author: Benjamin Wisecup
+Date: December 9, 2026
+Sprint: 5
+Achievement system
+Author of .cs files: Jackson
+Number of minutes taken to complete the review: 20
+
+Readability comments:
+
+- The achievement system is generally easy to understand because the classes have clearly separated responsibilities.
+Names like AchievementTracker, AchievementPopup, AchievementManager, and JsonAchievementStore make it fairly obvious 
+what each class is responsible for.
+
+- The method names are also descriptive. Methods such as Register(), IsUnlocked(), GetProgress(), AddProgress(), and 
+Unlock() communicate what they do without requiring much additional explanation.
+
+- The comments in AchievementTracker and AchievementPopup are helpful, especially the class-level comments explaining
+that the tracker handles achievement rules while the popup is only responsible for presentation. This makes the overall 
+structure easier to understand when first looking through the code.
+
+- AchievementManager is particularly readable because it mostly acts as a central interface to the tracker and popup.
+It exposes the necessary methods without making the rest of the game interact directly with both classes.
+
+- Achievements.cs is one of the less readable parts of the system. The achievement IDs are stored as constants, which
+is good, but the registration and event methods are all grouped together in one static class. Some of the names, such
+as Slayer() and Bombed(), are also somewhat vague. More descriptive names like EnemyDefeated() and WallDestroyedWithBomb()
+would make it clearer what events are supposed to trigger.
+
+- JsonAchievementStore has empty catch blocks in both Load() and Save(). Even though the intention is understandable,
+a reader cannot tell why exceptions are being ignored or how failures are expected to be handled. Adding a comment 
+explaining the intended behavior, or logging the exception, would make this easier to understand.
+
+- AchievementsListRenderer has a fairly clear Draw() method, and separating DrawRow() helps keep the rendering logic 
+organized. However, ApplyScroll() uses Stopwatch timestamps to determine when the menu was last drawn. This makes the 
+scrolling behavior somewhat harder to understand because drawing is also being used to track how long the menu has been
+inactive. Separating the input handling from the drawing logic would make the class easier to follow.
+
+Overall, the achievement system is reasonably readable because of its descriptive class and method names and the separation 
+between tracking, saving, and presentation. The main readability improvements would be making some of the event names more
+descriptive, clarifying the exception handling, and separating scrolling input from rendering.

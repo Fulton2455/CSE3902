@@ -1,0 +1,45 @@
+﻿Author: Benjamin Wisecup
+Date: December 9, 2026
+Sprint: 5
+Achievement system
+Author of .cs files: Jackson
+Number of minutes spent on review: 25
+
+Code quality comments:
+
+- The achievement system has good cohesion overall because its responsibilities are separated into different classes. 
+AchievementTracker handles achievement progress and unlocking, AchievementPopup handles displaying unlock notifications, 
+and JsonAchievementStore handles saving and loading achievement data. This makes the system easier to maintain because
+changes to one area do not necessarily require changes to the others.
+
+- Using the IAchievementStore interface is a good design choice because it reduces coupling between AchievementTracker and 
+the actual save implementation. The tracker can use a different storage method in the future without needing to change its 
+achievement logic. The AchievementManager constructor also allows a different store to be passed in, which makes testing easier.
+
+- The Unlocked event is another good design choice. AchievementTracker does not need to know anything about how the popup 
+works. It simply announces when an achievement is unlocked, and AchievementPopup listens for that event. This keeps the
+tracking and presentation responsibilities separate.
+
+- One potential issue is in Achievements.cs. RoomEntered() calls Unlock(TestUnlock), but TestUnlock is never registered 
+in Initialize(). Since AchievementTracker ignores unknown achievement IDs, this call currently does nothing. The unused test 
+achievement constant should either be removed or the achievement should be registered if it is still intended to exist.
+
+- JsonAchievementStore catches all exceptions in both Load() and Save() without logging or reporting them. This prevents
+saving errors from crashing the game, but it also makes it difficult to tell when achievement progress fails to load or save.
+For example, a player could lose progress because of a file access or serialization error without receiving any indication that 
+something went wrong. Logging the exception or providing some other way to report the failure would make this more maintainable.
+
+- AchievementTracker.AddProgress() accepts negative amounts. This means an accidental negative value passed by another system
+could reduce a player's achievement progress. It would be safer to reject non-positive amounts or otherwise prevent progress
+from decreasing.
+
+Hypothetical game change:
+Suppose the game adds achievements that require several different types of progress, such as defeating different enemy types, 
+collecting specific items, or completing rooms without taking damage. The current system supports basic progress goals and 
+one-time unlocks, but more complicated achievement conditions would likely require additional logic in AchievementTracker
+or in the code that reports progress. It may eventually be useful to separate different achievement condition types so that
+the tracker does not become responsible for too many different rules.
+
+Overall, the achievement system has good separation of responsibilities and uses interfaces and events effectively to reduce 
+coupling. The main maintainability concerns are the unregistered TestUnlock achievement, silent save/load failures, 
+and the lack of validation for progress amounts.
