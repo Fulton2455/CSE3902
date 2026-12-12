@@ -6,6 +6,8 @@ namespace _3902sprint0
 {
     /// <summary>
     /// Watches fresh key presses and runs an action when a registered sequence is typed.
+    /// Keys can be aliased (for example W counts as Up) so one sequence works with either key set.
+    /// The keyboard source is injectable so the matching can be unit tested without a keyboard.
     /// </summary>
     public sealed class KeySequenceListener
     {
@@ -19,6 +21,7 @@ namespace _3902sprint0
         }
 
         private readonly Func<KeyboardState> readKeyboard;
+        private readonly IReadOnlyDictionary<Keys, Keys> aliases;
         private readonly List<Entry> entries = new List<Entry>();
         private readonly List<Keys> typed = new List<Keys>();
 
@@ -26,9 +29,12 @@ namespace _3902sprint0
         private float secondsSinceLastKey;
         private int longestSequence;
 
-        public KeySequenceListener(Func<KeyboardState> readKeyboard = null)
+        public KeySequenceListener(
+            Func<KeyboardState> readKeyboard = null,
+            IReadOnlyDictionary<Keys, Keys> aliases = null)
         {
             this.readKeyboard = readKeyboard ?? Keyboard.GetState;
+            this.aliases = aliases ?? new Dictionary<Keys, Keys>();
             previous = this.readKeyboard();
         }
 
@@ -67,7 +73,7 @@ namespace _3902sprint0
 
         private void Record(Keys key)
         {
-            typed.Add(key);
+            typed.Add(aliases.TryGetValue(key, out Keys canonical) ? canonical : key);
             secondsSinceLastKey = 0f;
 
             if (typed.Count > longestSequence)
