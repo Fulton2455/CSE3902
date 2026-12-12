@@ -136,5 +136,10 @@ namespace _3902sprint0
             Health = 0;
             Die();
         }
+
+        public void FullHeal()
+        {
+        if (!IsDying) Health = playerMaxHealth;
+        }
     }
 }
