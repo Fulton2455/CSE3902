@@ -17,6 +17,7 @@ Place a bomb	                           B
 Open a chest	            Right click within range of the chest
 Open the shop and buy	   E near the shopkeeper, then the number key for the item
 Pause menu	                             Escape
+Cheat Codes              Codes live in the CheatCodeSequences file 
 
 ## Testing and debug keys:
 Hold F1	for a collision debug overlay
