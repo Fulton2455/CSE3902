@@ -31,6 +31,7 @@ namespace _3902sprint0
         private readonly FloorRenderer floorRenderer;
         private readonly ShutterController shutterController;
         private readonly ExplosionWallBreaker explosionWallBreaker;
+        private readonly CheatCodes cheats;
 
         private readonly ChestManager chests;
         private readonly ItemConfirmationWindow confirmationWindow;
@@ -122,7 +123,7 @@ namespace _3902sprint0
             chests.CreateChest(StartChestPosition);
 
             hud = new GameHud(graphicsDevice, assets, Player, inventory, inventoryHUD);
-
+            cheats = new CheatCodes(Player, inventory);
             // Bombs
             bombManager = new BombManager(assets.BombTexture, assets.DetonateTexture);
             bombManager.SetPlayer(Player);
@@ -169,6 +170,7 @@ namespace _3902sprint0
             roomManager.CurrentRoom.Update(gameTime);
             chests.Update(gameTime);
             Player.Update(gameTime);
+            cheats.Update(gameTime);
             roomManager.Update();
             npcManager.Update(gameTime);
             neutralProjectiles.Update(gameTime);
